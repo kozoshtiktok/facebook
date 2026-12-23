@@ -143,12 +143,13 @@ function fmt(d){return d?d.split('-').reverse().join('.'):'—'}
 function pretty(s){try{return decodeURI(s)}catch{return s}}
 function prepare(rows,today){
  const day=new Date(today+'T00:00:00')
- all=rows.map(([date,name,url,key,id,shop,pid,profile,first,last,legacy,dateID,productName='',copy=''])=>{
+ all=rows.map(([date,name,url,key,id,shop,pid,profile,first,last,legacy,dateID,productName='',copy='',urlName=''])=>{
+  if(urlName)productName=''
   if(['instagram.com','m.instagram.com','t.me','youtube.com','tiktok.com','m.me','wa.me'].includes(key.split('?')[0])){key='';url=''}
   const start=new Date(date+'T00:00:00'),ann=new Date(start)
   ann.setDate(1);ann.setMonth(ann.getMonth()+1)
   ann.setDate(Math.min(start.getDate(),new Date(ann.getFullYear(),ann.getMonth()+1,0).getDate()))
-  return {date,name,url,key,id,shop,pid,profile,first,last,legacy,productName,copy,firstID:dateID||first,old:ann<=day,days:Math.round((day-start)/86400000),fresh:first===today,text:[name,url,pretty(key),copy,productName].join(' ').toLowerCase()}
+  return {date,name,url,key,id,shop,pid,profile,first,last,legacy,productName,copy,urlName,firstID:dateID||first,old:ann<=day,days:Math.round((day-start)/86400000),fresh:first===today,text:[name,url,pretty(key),copy,productName,urlName].join(' ').toLowerCase()}
  })
  if(opened?.kind==='shop')opened.key=all.find(r=>JSON.stringify([r.shop,r.id,r.date,r.key])===opened.identity)
  shops=group(all,'shop');lands=group(all,'key')
@@ -242,6 +243,7 @@ function adRow(body,r,nested=false){
  const tr=el('tr',body)
  const l=el('td',tr)
  if(r.productName)el('b',l,r.productName)
+ else if(r.urlName)el('small',l,r.urlName+' · за адресою лендінгу')
  else if(r.inferredName)el('small',l,r.inferredName+' · за іншими оголошеннями лендінгу')
  site(l,r)
  if(r.copy&&nested){
@@ -456,7 +458,7 @@ function product(r){
 let products=[],rankPage=0,rankOpen='',sortBy='sellers',descending=true
 function indexProducts(){
  const grouped=new Map()
- let count=0,fromCopy=0,related=0
+ let count=0,fromCopy=0,related=0,fromSlug=0
  const labels=new Map()
  for(const [key,rows] of lands){
   if(!/^[^/?]+\/[^/?]{4,}/.test(key)||/(instagram\.com|facebook\.com|t\.me|youtube\.com|tiktok\.com|wa\.me)\/|\/(catalog|category|search|shop|store|index)([./?]|$)/i.test(key))continue
@@ -465,18 +467,18 @@ function indexProducts(){
  }
  for(const r of all){
   const address=product(r)
-  r.inferredName=!address&&!r.productName?labels.get(r.key):''
-  const title=r.productName||r.inferredName
+  r.inferredName=!address&&!r.productName&&!r.urlName?labels.get(r.key):''
+  const title=r.productName||r.urlName||r.inferredName
   const item=address||(title?['copy:'+title.toLowerCase(),title]:null)
   if(!item)continue
-  if(r.inferredName)related++;else if(!address)fromCopy++
+  if(r.inferredName)related++;else if(!address&&r.urlName)fromSlug++;else if(!address)fromCopy++
   const [key,name]=item
   if(!grouped.has(key))grouped.set(key,{key,name,rows:[],stores:new Set(),sites:new Set()})
   const g=grouped.get(key)
   g.rows.push(r);g.stores.add(r.shop);if(r.key)g.sites.add(r.key);count++
  }
  products=[...grouped.values()].map(g=>({...g,ads:g.rows.length,sellers:g.stores.size,text:[g.name,g.key,...g.rows.map(r=>r.text)].join(' ').toLowerCase().replaceAll('-',' ')}))
- $('#coverage').textContent='У рейтингу '+count+' із '+all.length+' оголошень. Додано за текстом · '+fromCopy+'. За іншими оголошеннями лендінгу · '+related+'. Без назви · '+(all.length-count)+'.'
+ $('#coverage').textContent='У рейтингу '+count+' із '+all.length+' оголошень. Додано за текстом · '+fromCopy+'. За словником адрес · '+fromSlug+'. За іншими оголошеннями лендінгу · '+related+'. Без назви · '+(all.length-count)+'.'
 }
 function rankRender(){
  if(location.hash!=='#products')return
@@ -502,7 +504,7 @@ function rankRender(){
   const td=el('td',tr)
   const toggle=()=>{const y=tr.getBoundingClientRect().top;rankOpen=rankOpen===g.key?'':g.key;rankRender();const next=body.querySelectorAll(':scope>tr:not(.sub)')[results.findIndex(x=>x.g===g)-start];window.scrollBy(0,next.getBoundingClientRect().top-y)}
   button(td,g.name,toggle,'plain')
-  el('small',td,(g.key.startsWith('copy:')?'За текстом · ':'')+'Лендінгів · '+g.sites.size)
+  el('small',td,(g.key.startsWith('copy:')?(g.rows.every(r=>r.productName)?'За текстом · ':g.rows.every(r=>r.urlName)?'За адресою · ':'За текстом і лендінгом · '):'')+'Лендінгів · '+g.sites.size)
   el('td',tr,g.ads,sortBy==='ads'?'metric':'')
   el('td',tr,g.sellers,sortBy==='sellers'?'metric':'')
   const b=button(el('td',tr),rankOpen===g.key?'Згорнути ↑':'Деталі ↓',toggle)
