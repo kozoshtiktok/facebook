@@ -1,0 +1,692 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Пошук товарів · Facebook Ads</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6fb;color:#172641;margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif}button,input,select{font:inherit;color:inherit}button,a,select,summary,label{cursor:pointer}a{text-decoration:none;color:#2055c6}button,.btn,select,summary{background:white;border:1px solid #d6e0ef;border-radius:10px;padding:9px 14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px}button:hover,a.btn:hover,select:hover,summary:hover{border-color:#9ab8ee;background:#f2f7ff}button:disabled{opacity:.4;cursor:default}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #83b0ff}small{display:block;color:#62728b;font-size:13px;font-weight:400}b{font-weight:650}
+main,.bar{width:min(1490px,94%);margin:auto}.top{background:white;border-bottom:1px solid #e0e6ef}.bar,header,.row,.pager,.head,.controls,.name,.buttons{display:flex;align-items:center;gap:12px}.bar,header,.pager,.head{justify-content:space-between}.bar{min-height:68px}.brand{font-size:19px;letter-spacing:-.6px;font-weight:750;display:flex;align-items:center;gap:10px}.brand svg{padding:6px;background:#2459d8;color:white;border-radius:10px;width:34px;height:34px}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.buttons,.controls,.row,header,.bar,.head{flex-wrap:wrap}.buttons,.controls{gap:8px}.bar small:before{display:inline-block;content:"";width:8px;height:8px;background:#15905f;border-radius:50%;margin-right:7px}.bar small.error:before{background:#bd3a40}
+details{position:relative}summary{list-style:none;font-size:14px}summary::-webkit-details-marker{display:none}details>div{position:absolute;right:0;top:calc(100% + 8px);background:white;padding:18px;border-radius:14px;border:1px solid #dce4f1;box-shadow:0 12px 30px #17376520;z-index:5;width:min(330px,90vw)}#files{width:100%;margin:10px 0}#legacy{margin-top:10px}
+header{margin:28px 0 22px}h1{font-size:clamp(28px,2.4vw,38px);letter-spacing:-1.3px;margin:0}header label{display:flex;align-items:center;background:white;border:1px solid #d0ddef;padding:0 15px;border-radius:13px;gap:10px;color:#647795;width:min(460px,100%)}header label:focus-within{outline:2px solid #90b7ff}input[type=search]{border:0;outline:0;min-width:0;width:100%;padding:13px 0;color:#19263c}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}nav button{padding:18px;text-align:left;justify-content:flex-start;gap:14px;border-radius:16px}nav svg{width:42px;height:42px;background:#eff4ff;padding:10px;border-radius:12px;color:#2259d6}nav span{font-size:17px;letter-spacing:-.3px}nav small{margin-top:3px;letter-spacing:0}nav .on,nav .on:hover{background:#2459d8;color:white;border-color:#2459d8;box-shadow:0 5px 14px #2155cb21}nav .on small{color:#e7edff}nav .on svg{color:white;background:#ffffff24}
+article{margin:20px 0;background:white;border-radius:19px;border:1px solid #dbe4f0;box-shadow:0 6px 22px #25446d05}
+.head{padding:19px 22px}h2{font-size:21px;letter-spacing:-.5px;margin:0;display:flex;align-items:center;gap:10px}#total{font-size:15px;padding:4px 10px;color:#2157cf;background:#e8efff;border-radius:9px;letter-spacing:0}
+.controls{font-size:14px}.controls label{display:flex;align-items:center;gap:8px;font-weight:600;padding:7px}input[type=checkbox]{accent-color:#2459d8;width:17px;height:17px;margin:0}select{font-size:14px;max-width:100%}.more{padding:12px 22px;background:#f7faff;border-top:1px solid #e1e9f5;gap:18px}.more label{display:flex;align-items:center;gap:8px}#clear{color:#2356c5;border:none;padding:7px;background:transparent}
+.scroll{overflow:auto}table{width:100%;min-width:880px;border-collapse:collapse;table-layout:fixed;text-align:left}th{font-weight:600;background:#f4f7fc;color:#50627d;font-size:13px}td,th{border-block:1px solid #e2e9f4;padding:14px 12px;overflow-wrap:anywhere}td:first-child,th:first-child{padding-left:22px}td:last-child,th:last-child{padding-right:22px;text-align:right}td small{margin-top:3px}
+tr:hover>td{background:#fafcff}.btn,td button{font-size:14px;color:#1d53c5;padding:8px 12px;white-space:nowrap}td .buttons{justify-content:flex-end}.primary,.primary:hover{color:white;background:#2459d8;border-color:#2459d8}.primary:hover{background:#144cc9}.plain{border:none;padding:0;text-align:left;white-space:normal;justify-content:flex-start;max-width:100%;font-size:15px;color:#172641;background:none}.plain:hover,.site:hover{background:none;text-decoration:underline;color:#2059cf}.site{display:block;font-size:15px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.age{color:#13784b}.metric{font-size:17px;color:#2157c7;font-weight:700}.sub>td,.sub:hover>td{background:#f3f7ff;text-align:left!important;padding:8px 22px 18px}.sub table{min-width:0;background:white}.sub th{background:#e9f0ff}.open>td{background:#f3f7ff}.sub .head{padding:10px 0 16px}.pager{padding:16px 22px;font-size:14px;color:#52647f}.pager button{font-size:14px}#empty{padding:45px 20px;text-align:center;color:#657692}#empty button{margin:12px auto 0;display:block}#hint{margin-top:4px}#foot{margin:0 0 28px;text-align:center}[hidden]{display:none!important}
+@media(max-width:1170px){nav button{padding:14px;gap:9px}nav svg{width:33px;height:33px;padding:6px}nav span{font-size:15px}nav small{font-size:12px}}
+@media(max-width:970px){nav{grid-template-columns:1fr 1fr}.bar{padding:10px 0}header{margin:15px 0}.controls{flex-wrap:wrap}}
+@media(max-width:600px){.bar small#status{display:none}nav{gap:6px}nav svg{display:none}nav button{padding:11px}.head,.pager{padding:13px}.controls{gap:5px}.controls label{padding-left:0}header label{width:100%}article{margin-top:12px}.pager{flex-wrap:wrap}}
+.ad-actions .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,122px));justify-content:end;gap:8px}
+.ad-actions .buttons>*{grid-column:2;padding-inline:4px}
+.ad-actions .buttons>.primary{grid-column:1}
+.ad-actions small{max-width:122px;text-align:center;margin:5px 0 0 auto}
+.ad-actions small a{white-space:nowrap}
+@media(max-width:1050px){.ad-actions .buttons>*{font-size:13px}.ad-actions small{font-size:12px;width:calc(50% - 4px)}}
+#notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#172641;color:white;border-radius:12px;padding:12px 20px;z-index:20;box-shadow:0 4px 20px #17264133;pointer-events:none}
+[hidden]{display:none!important}
+.switch{display:flex;gap:4px;background:#eef3fb;padding:4px;border-radius:12px}
+.switch a{padding:7px 15px;border-radius:9px;color:#52647e;font-weight:600;font-size:14px}
+.switch .selected{color:#2055c6;background:white;box-shadow:0 1px 5px #1726411c}
+#ranking>thead button{background:none;border:0;padding:0;font:inherit;color:#2157c7}
+#ranking>tbody>tr:not(.sub)>td:nth-child(3),#ranking>tbody>tr:not(.sub)>td:nth-child(4),#ranking>thead th:nth-child(3),#ranking>thead th:nth-child(4){text-align:center}
+#ranking .plain{overflow-wrap:anywhere;white-space:normal}
+#ranking .medal{font-size:17px;color:#2055c6;font-weight:700}
+#rankEmpty{text-align:center;padding:40px}
+#products #coverage{margin:4px 0}
+#products .sub>td{text-align:left}
+#searchView article>.head>div:first-child{flex:1 1 240px}
+#searchView article>.head>.controls{margin-left:auto}
+#daily{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:-4px 0 17px;color:#50627d;font-size:14px}
+#daily b{color:#162945;margin-left:5px}
+#daily button{padding:6px 12px;color:#126745;background:#e6f7ef;border-color:#bce7d4}
+#daily button[aria-pressed=true]{background:#137849;color:white}
+#trendTable{min-width:1020px}
+#trendTable>tbody>tr:not(.sub)>td{padding-block:13px}
+#trendTable .down{color:#b83c35}
+#trendTable .bars{height:38px;display:flex;gap:3px;align-items:flex-end}
+.bars i{background:#a7b8d4;flex:1;border-radius:3px 3px 0 0}
+.bars i:nth-child(n+8){background:#2459d8}
+.bars i:nth-child(7){margin-right:5px}
+#noTrends{padding:38px;text-align:center;color:#657692}
+#trendCoverage{margin-bottom:6px}
+#trends{padding-bottom:24px}
+@media(max-width:530px){.switch a{padding:7px 9px}.switch{flex-wrap:wrap}}
+#rankFilters{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+#rankFilters label{display:grid;gap:5px;color:#50627d;font-size:14px;font-weight:600}
+#rankFilters input{width:116px;border:1px solid #cbd9ee;border-radius:10px;background:white;padding:9px 11px;color:#172641;font-weight:400}
+#rankFilters input:focus{outline:2px solid #90b7ff}
+#rankFilters button{color:#2055c6;font-size:14px}
+
+#gate{border:1px solid #d6e0ef;border-radius:22px;width:min(420px,92vw);padding:32px;color:#172641;box-shadow:0 18px 55px #1d448114}
+#gate::backdrop{background:#f3f6fb}
+#gate h2{margin:24px 0 16px;font-size:24px}
+#gate input,#gate button{width:100%;padding:13px;border:1px solid #ccd9ef;border-radius:11px;margin-top:8px}
+#gate button{background:#2459d8;color:white;margin-top:16px}
+#gate small{margin-top:12px}
+#gate [role=alert]{color:#af253d}
+</style><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<div class="top"><div class="bar"><div class="brand"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Facebook Ads</div><div class="switch"><a id="toAds" href="#ads">Оголошення</a><a id="toRank" href="#products">Топ товарів</a><a id="toTrends" href="#trends">Тренди</a></div><div class="row"><button id="logout">Вийти</button><small id="status">Завантаження…</small><details><summary id="source">Уся база ▾</summary><div>Джерело даних<select id="files" aria-label="Джерело даних"></select><small id="updated"></small><small id="legacy"></small></div></details></div></div></div>
+<main id="searchView"><header><h1>Пошук товарів</h1><label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="Товар, магазин або лендінг" aria-label="Пошук"></label></header>
+<div id="daily" hidden title="Унікальні ID реклами в усій базі. Повторні перегляди одного ID протягом дня рахуються один раз.">
+<span>Перевірено вчора <b id="yCount"></b></span><span>Сьогодні <b id="tCount"></b></span>
+<span>Уже відомі <b id="knownCount"></b></span><button id="newIDs"></button></div>
+<nav aria-label="Що показати"></nav>
+<article><div class="head"><div><h2><span id="title"></span><span id="total"></span></h2><small id="hint"></small></div>
+<div class="controls"><label id="peakLabel" hidden><input type="checkbox" id="peak">Найбільше на один лендінг</label><label><input type="checkbox" id="hide" checked>Сховати без лендінгу</label><select id="order" aria-label="Сортування"></select><button id="extra" aria-expanded="false">Фільтри ▾</button><button id="clear" hidden>Скинути</button></div></div>
+<div class="more controls" hidden><label>Реклам у вибірці на продавця<select id="qty"></select></label><label><input type="checkbox" id="fresh">Нові за сьогодні</label><label id="older"><input type="checkbox" id="old">Від місяця</label></div>
+<div class="scroll"><table><colgroup></colgroup><thead></thead><tbody></tbody></table></div>
+<div id="empty" hidden>За цими умовами нічого не знайдено.<button>Скинути фільтри</button></div>
+<div class="pager"><span id="range"></span><div class="buttons"><button id="prev">‹ Назад</button><button id="next">Далі ›</button></div></div></article>
+<small id="foot">Кількість реклами й продавців розраховано за вибраним збором. Вік реклами рахується від дати старту.</small></main>
+<main id="products" hidden>
+<header><h1>Топ товарів</h1><label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="rankQuery" placeholder="Товар, магазин або лендінг" aria-label="Пошук у рейтингу"></label></header>
+<article><div class="head"><div><h2>Рейтинг <span id="rankTotal" class="metric"></span></h2>
+<small id="coverage"></small><small>Назви з адрес та текстів приблизні. Одна назва може об’єднувати різні моделі. У деталях можна перевірити продавців і сайти.</small></div>
+<div id="rankFilters">
+<label>Оголошення<input type="number" id="rankAds" min="1" step="1" inputmode="numeric" placeholder="Усі"></label>
+<label>Продавці<input type="number" id="rankSellers" min="1" step="1" inputmode="numeric" placeholder="Усі"></label>
+<button id="rankClear">Скинути</button></div></div>
+<div class="scroll"><table id="ranking"><colgroup><col style="width:8%"><col style="width:46%"><col style="width:15%"><col style="width:15%"><col style="width:16%"></colgroup>
+<thead><tr><th>№</th><th>Товар</th><th><button id="byads">Оголошень</button></th><th><button id="bysellers">Продавців</button></th><th></th></tr></thead><tbody></tbody></table></div>
+<div id="rankEmpty" hidden>Товарів не знайдено</div><div class="pager"><span id="rankRange"></span><div class="buttons"><button id="rankPrev">‹ Назад</button><button id="rankNext">Далі ›</button></div></div></article></main>
+<main id="trends" hidden>
+<header><h1>Тренди товарів</h1><label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="trendSearch" placeholder="Назва товару з опису" aria-label="Пошук товару в трендах"></label></header>
+<article>
+<div class="head"><div><h2>Запуски реклами <span class="metric" id="trendCount"></span></h2><small id="trendDates"></small></div>
+<div class="controls"><select id="windowDays" aria-label="Період"><option value="7">7 днів</option><option value="14">14 днів</option><option value="30" selected>30 днів</option><option value="90">90 днів</option></select>
+<select id="trendSort" aria-label="Сортування трендів"><option value="delta">Найбільший приріст</option><option value="now">Більше запусків</option><option value="sellers">Більше продавців</option><option value="loss">Найбільший спад</option></select>
+<label><input id="rising" type="checkbox">Лише зростання</label></div></div>
+<div class="scroll"><table id="trendTable"><colgroup><col style="width:6%"><col style="width:25%"><col style="width:15%"><col style="width:12%"><col style="width:11%"><col style="width:10%"><col style="width:10%"><col style="width:11%"></colgroup>
+<thead><tr><th>№</th><th>Товар з опису</th><th>Динаміка</th><th>Попередні</th><th>Останні</th><th>Зміна</th><th>Продавців</th><th></th></tr></thead><tbody></tbody></table></div>
+<div hidden id="noTrends">Немає збігів. Спробуйте довший період або змініть пошук.</div>
+<div class="pager"><span id="trendRange"></span><div class="buttons"><button id="trendPrev">‹ Назад</button><button id="trendNext">Далі ›</button></div></div></article>
+<small id="trendCoverage"></small>
+<small>Враховано дату старту зібраних оголошень. Продавців пораховано за останній період. Одна назва може охоплювати різні моделі. Даних про продажі немає.</small>
+</main>
+<div id="notice" role="status" hidden></div>
+<dialog id="gate" aria-labelledby="loginTitle"><form id="login">
+<div class="brand"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Facebook Ads</div>
+<h2 id="loginTitle">Вхід до аналітики</h2>
+<label for="access">Приватний код перегляду</label>
+<input required type="password" id="access" autofocus autocomplete="off" placeholder="Вставте код доступу">
+<button type="submit">Увійти</button>
+<small role="alert"></small>
+<small>Код діє в цій вкладці до перезавантаження.</small>
+</form></dialog><script>
+const $=s=>document.querySelector(s),size=30
+let visibleShops,all=[],version='',request=0,mode=0,page=0,opened=null,shops,lands
+const modes=[
+ ['Усі оголошення','Оголошення','Відкрийте сайт, щоб переглянути товар.','M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11'],
+ ['Від місяця','Від місяця','Минув щонайменше один календарний місяць від старту.','M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16 M8 15l3 3 5-5'],
+ ['Продавці з 3+','Продавці','Відкрийте рядок продавця, щоб побачити його рекламу.','M3 10l2-6h14l2 6 M3 10q3 5 6 0 3 5 6 0 3 5 6 0 M5 13v8h14v-8 M10 21v-6h4v6'],
+ ['Спільні лендінги','Спільні лендінги','Одна сторінка товару у двох або більше продавців.','M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2']]
+function el(tag,parent,text,cls){
+ const x=document.createElement(tag);parent.append(x)
+ if(text!=null)x.textContent=text
+ if(cls)x.className=cls
+ return x
+}
+function button(p,t,fn,c){const b=el('button',p,t,c);b.onclick=fn;return b}
+function group(rows,field){
+ const map=new Map()
+ for(const r of rows){const k=r[field];if(!k)continue;if(!map.has(k))map.set(k,[]);map.get(k).push(r)}
+ return map
+}
+function fmt(d){return d?d.split('-').reverse().join('.'):'—'}
+function pretty(s){try{return decodeURI(s)}catch{return s}}
+function prepare(rows,today){
+ const day=new Date(today+'T00:00:00')
+ all=rows.map(([date,name,url,key,id,shop,pid,profile,first,last,legacy,dateID,productName='',copy=''])=>{
+  if(['instagram.com','m.instagram.com','t.me','youtube.com','tiktok.com','m.me','wa.me'].includes(key.split('?')[0])){key='';url=''}
+  const start=new Date(date+'T00:00:00'),ann=new Date(start)
+  ann.setDate(1);ann.setMonth(ann.getMonth()+1)
+  ann.setDate(Math.min(start.getDate(),new Date(ann.getFullYear(),ann.getMonth()+1,0).getDate()))
+  return {date,name,url,key,id,shop,pid,profile,first,last,legacy,productName,copy,firstID:dateID||first,old:ann<=day,days:Math.round((day-start)/86400000),fresh:first===today,text:[name,url,pretty(key),copy,productName].join(' ').toLowerCase()}
+ })
+ if(opened?.kind==='shop')opened.key=all.find(r=>JSON.stringify([r.shop,r.id,r.date,r.key])===opened.identity)
+ shops=group(all,'shop');lands=group(all,'key')
+ for(const r of all)r.qty=shops.get(r.shop).length
+ const qty=$('#qty'),prev=qty.value
+ qty.replaceChildren(new Option('Будь-яка',''))
+ const counts=new Set(Array.from({length:Math.max(7,...[...shops.values()].map(g=>g.length))},(_,i)=>i+1))
+ if(prev)counts.add(+prev)
+ for(const n of [...counts].sort((a,b)=>a-b))qty.add(new Option('Рівно '+n,n))
+ qty.value=prev
+}
+modes.forEach(([name,,,path],i)=>{
+ const b=button($('nav'),'',()=>choose(i))
+ b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
+ el('small',el('span',b,name))
+})
+function choose(i){
+ mode=i
+ $('#older').hidden=i===1
+ $('#old').checked=false
+ if(i===2&&+$('#qty').value<3)$('#qty').value=''
+ for(const o of $('#qty').options)o.disabled=i===2&&o.value&&+o.value<3
+ const opts=[['old','Спочатку найстарші'],['recent','Спочатку найновіші'],['many','Більше реклам'],['few','Менше реклам'],['alpha','За назвою']]
+ $('#peakLabel').hidden=i!==2
+ if(i===3)opts.unshift(['shared','Більше продавців'])
+ $('#order').replaceChildren(...opts.map(([v,t])=>new Option(t,v)))
+ $('#order').value=['recent','old','many','shared'][i]
+ restart()
+}
+function restart(){page=0;opened=null;render()}
+let onlyNewIDs=false,firstDay=''
+$('#newIDs').onclick=()=>{
+ const on=!onlyNewIDs
+ reset()
+ onlyNewIDs=on
+ if(on)$('#hide').checked=false
+ restart()
+}
+function showDaily(data){
+ firstDay=data.today
+ const d=data.daily
+ $('#daily').hidden=!!data.file||!d
+ if(!d)return
+ $('#yCount').textContent=d.yesterday??'немає даних'
+ $('#tCount').textContent=d.today
+ $('#knownCount').textContent=d.today-d.fresh
+ $('#newIDs').textContent='Нових ID сьогодні · '+d.fresh
+}
+function reset(){
+ onlyNewIDs=false
+ $('input[type=search]').value='';$('#qty').value='';$('#fresh').checked=false;$('#old').checked=false
+ $('#peak').checked=false;$('#hide').checked=true;choose(0)
+}
+function toggleExtra(){
+ const panel=$('.more');panel.hidden=!panel.hidden
+ $('#extra').setAttribute('aria-expanded',String(!panel.hidden))
+ render()
+}
+$('#extra').onclick=toggleExtra
+$('#clear').onclick=$('#empty button').onclick=reset
+$('input[type=search]').oninput=restart
+$('#peak').onchange=()=>{
+ if($('#peak').checked)$('#order').value='many'
+ restart()
+}
+for(const id of ['hide','qty','fresh','old','order'])$('#'+id).onchange=restart
+for(const [id,d] of [['prev',-1],['next',1]])$('#'+id).onclick=()=>{page+=d;opened=null;render();$('article').scrollIntoView()}
+function site(td,r){
+ if(!r.url){el('small',td,'Без лендінгу');return}
+ const a=link(td,r.url,pretty(r.key));a.className='site';a.title=r.url
+}
+function actions(td,r){
+ td.classList.add('ad-actions')
+ const line=el('div',td,null,'buttons')
+ if(r.url)link(line,r.url,'Відкрити сайт').className='btn primary'
+ if(r.pid)link(line,channel(r.pid),'Канал ↗').className='btn'
+ else if(cloud&&r.id)link(line,'https://www.facebook.com/ads/library/?id='+encodeURIComponent(r.id),'Оголошення')
+
+ if(r.id)link(el('small',td),'https://www.facebook.com/ads/library/?id='+r.id,'Оголошення в Meta ↗')
+ if(!r.pid&&r.profile)link(el('small',td),r.profile,'Сторінка ↗')
+}
+function headings(table,labels,widths){
+ const cols=table.querySelector('colgroup')||el('colgroup',table);cols.replaceChildren()
+ for(const w of widths)el('col',cols).style.width=w+'%'
+ const h=table.querySelector('thead')||el('thead',table);h.replaceChildren()
+ const tr=el('tr',h)
+ for(const label of labels)el('th',tr,label)
+}
+const adHeads=['Лендінг товару','Продавець','Початок показу','Дії'],adWidths=[29,24,16,31]
+function adRow(body,r,nested=false){
+ const tr=el('tr',body)
+ const l=el('td',tr)
+ if(r.productName)el('b',l,r.productName)
+ else if(r.inferredName)el('small',l,r.inferredName+' · за іншими оголошеннями лендінгу')
+ site(l,r)
+ if(r.copy&&nested){
+  const snippet=el('small',l,r.copy.slice(0,95)+(r.copy.length>95?'…':''))
+  snippet.title=r.copy
+  snippet.style.whiteSpace='pre-line'
+ }
+ const n=lands.get(r.key)
+ if(n){const count=new Set(n.map(x=>x.shop)).size;if(count>1)el('small',l,'Продавців · '+count,'age')}
+ const s=el('td',tr)
+ if(nested)el('b',s,r.name)
+ else button(s,r.name,()=>expand(tr,'shop',r,visibleShops.get(r.shop),r.name),'plain')
+ el('small',s,nested?'Усього в джерелі · '+r.qty:'Оголошень · '+visibleShops.get(r.shop).length)
+ const d=el('td',tr,fmt(r.date))
+ if(r.date)el('small',d,r.days+' дн.',r.old?'age':'')
+ d.title='Вперше знайдено '+fmt(r.first)+' · Востаннє '+fmt(r.last)
+ actions(el('td',tr),r)
+ if(!nested&&opened?.key===r&&opened.kind==='shop')detail(tr,visibleShops.get(r.shop),r.name)
+}
+function detail(tr,rows,label){
+ if(!rows)return
+ tr.classList.add('open')
+ const sub=document.createElement('tr');sub.className='sub';tr.after(sub)
+ const td=el('td',sub);td.colSpan=tr.cells.length
+ const top=el('div',td,null,'head')
+ el('b',top,label+' · '+rows.length)
+ button(top,'Закрити ×',()=>{opened=null;render()})
+ const table=el('table',td);headings(table,adHeads,adWidths)
+ const body=el('tbody',table)
+ for(const r of rows)adRow(body,r,true)
+}
+function expand(tr,kind,key,rows,label){
+ const same=tr.classList.contains('open')
+ const before=tr.getBoundingClientRect().top
+ document.querySelector('#searchView .sub')?.remove()
+ document.querySelector('#searchView .open')?.classList.remove('open')
+ opened=null
+ if(!same){
+  opened={kind,key,identity:kind==='shop'?JSON.stringify([key.shop,key.id,key.date,key.key]):''}
+  detail(tr,rows,label)
+ }
+ window.scrollBy(0,tr.getBoundingClientRect().top-before)
+}
+function render(){
+ if(!shops)return
+ const q=$('input[type=search]').value.trim().toLowerCase(),qty=+$('#qty').value,old=$('#old').checked,fresh=$('#fresh').checked,hide=$('#hide').checked
+ const extra=Number(!!qty)+Number(fresh)+Number(old)
+ $('#extra').textContent='Фільтри'+(extra?' · '+extra:'')+($('.more').hidden?' ▾':' ▴')
+ $('#clear').hidden=!(extra||q||!hide)
+ $('#newIDs').setAttribute('aria-pressed',String(onlyNewIDs))
+ if(onlyNewIDs)$('#clear').hidden=false
+ const pool=all.filter(r=>(!onlyNewIDs||(!r.legacy&&r.id&&r.firstID===firstDay))&&(!hide||r.url)&&(!fresh||r.fresh)&&(!old||r.old))
+ const matches=pool.filter(r=>!q||r.text.includes(q))
+ const totals=group(matches,'shop')
+ const base=matches.filter(r=>!qty||totals.get(r.shop).length===qty)
+ const sellers=group(base,'shop'), shared=group(base,'key')
+ const sellerRows=[...sellers].filter(([id,rows])=>rows.length>=3).map(([key,rows])=>summary(key,rows))
+ const landRows=[...shared].map(([key,rows])=>summary(key,rows)).filter(x=>x.count>=2)
+ const aged=matches.filter(r=>r.old)
+ const agedGroups=group(aged,'shop')
+ const lists=[base,aged.filter(r=>!qty||agedGroups.get(r.shop).length===qty),sellerRows,landRows]
+ document.querySelectorAll('nav button').forEach((b,i)=>{
+  b.classList.toggle('on',mode===i);b.setAttribute('aria-pressed',i===mode)
+  b.querySelector('small').textContent=['Оголошень','Оголошень','Продавців','Лендінгів'][i]+' · '+lists[i].length
+ })
+ const sort=$('#order').value,peak=mode===2&&$('#peak').checked
+ let data=lists[mode]
+ if(peak){
+  data=data.map(seller=>{
+   const groups=[...group(seller.rows,'key').values()]
+   groups.sort((a,b)=>b.length-a.length||a[0].key.localeCompare(b[0].key))
+   const rows=groups[0]
+   return rows?{...seller,rows,peakCount:rows.length,ties:groups.filter(g=>g.length===rows.length).length}:null
+  }).filter(Boolean)
+
+ }
+
+ const shown=mode<2?group(data,'shop'):null
+ data.sort((a,b)=>{
+  if(peak&&(sort==='many'||sort==='few'))return (sort==='few'?-1:1)*(b.peakCount-a.peakCount||b.qty-a.qty)||a.name.localeCompare(b.name,'uk')
+  if(sort==='alpha')return a.name.localeCompare(b.name,'uk')
+  if(sort==='many'||sort==='few')return (sort==='few'?-1:1)*(mode<2?shown.get(b.shop).length-shown.get(a.shop).length:b.qty-a.qty)||a.name.localeCompare(b.name,'uk')
+  if(sort==='shared')return b.count-a.count||b.qty-a.qty
+  return sort==='old'?a.date.localeCompare(b.date):b.date.localeCompare(a.date)
+ })
+ $('#title').textContent=modes[mode][1]
+ $('#hint').textContent=peak?'Лендінг із найбільшою кількістю реклам у продавця.':modes[mode][2]
+ $('#total').textContent=data.length
+ page=Math.min(page,Math.max(0,Math.ceil(data.length/size)-1))
+ const start=page*size
+ $('#range').textContent=(data.length?start+1:0)+'–'+Math.min(start+size,data.length)+' з '+data.length
+ $('#prev').disabled=!page;$('#next').disabled=start+size>=data.length
+ $('#empty').hidden=!!data.length
+ visibleShops=shown
+ const table=$('.scroll>table'),body=table.querySelector('tbody');body.replaceChildren()
+ if(mode<2)headings(table,adHeads,adWidths)
+ else if(peak)headings(table,['Продавець','На один лендінг','Лендінг','Усього реклам','Дії'],[24,16,26,13,21])
+ else if(mode===2)headings(table,['Продавець','Оголошень','Лендінгів','Перша реклама','Дії'],[32,16,13,16,23])
+ else headings(table,['Лендінг товару','Продавців','Оголошень','Дії'],[39,14,14,33])
+ for(const r of data.slice(start,start+size)){
+  if(mode<2){adRow(body,r);continue}
+  const tr=el('tr',body),first=el('td',tr),isShop=mode===2
+  const toggle=()=>expand(tr,'group',r.key,r.rows,r.name)
+  if(peak){
+   button(first,r.name,toggle,'plain')
+   el('td',tr,r.peakCount,'metric')
+   const target=el('td',tr)
+   site(target,r.rows[0])
+   if(r.ties>1)el('small',target,'Однаковий максимум у '+r.ties+' лендінгів')
+   el('td',tr,r.qty)
+  }else if(isShop){
+   button(first,r.name,toggle,'plain')
+   if(r.qty!==r.rows[0].qty)el('small',first,'Усього в джерелі · '+r.rows[0].qty)
+   el('td',tr,r.qty,'metric')
+   el('td',tr,new Set(r.rows.map(x=>x.key).filter(Boolean)).size)
+   el('td',tr,fmt(r.date))
+  }else{
+   site(first,r.rows[0])
+   el('small',first,[...new Set(r.rows.map(x=>x.name))].slice(0,2).join(' · ')+(r.count>2?' …':''))
+   el('td',tr,r.count,'metric');el('td',tr,r.qty)
+  }
+  const ops=el('div',el('td',tr),null,'buttons')
+  if(!isShop)link(ops,r.rows[0].url,'Відкрити сайт').className='btn primary'
+  button(ops,isShop?'Показати рекламу':'Показати продавців',toggle,'expand')
+  if(opened?.key===r.key)detail(tr,r.rows,r.name)
+ }
+}
+function summary(key,rows){
+ return {key,rows,name:mode===3?pretty(key):rows[0].name,qty:rows.length,count:new Set(rows.map(x=>x.shop)).size,date:rows.reduce((v,x)=>x.date&&x.date<v?x.date:v,rows[0].date)}
+}
+function channel(id){
+ return 'https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=UA&search_type=page&view_all_page_id='+id
+}
+let noticeTimer
+function notice(text){
+ clearTimeout(noticeTimer)
+ $('#notice').hidden=false
+ $('#notice').textContent=text
+ noticeTimer=setTimeout(()=>$('#notice').hidden=true,3200)
+}
+async function background(url){
+ try{
+  if(await window.openBackgroundTab(url))notice('Відкрито у фоновій вкладці')
+  else notice('Не вдалося відкрити посилання')
+ }catch{notice('Не вдалося відкрити вкладку. Перезапустіть аналітику.')}
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[target="_blank"]')
+ if(!a||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!window.openBackgroundTab)return
+ e.preventDefault()
+ background(a.href)
+})
+function link(td,url,text){const a=el('a',td,text);a.href=url;a.rel='noopener noreferrer';a.target='_blank';return a}
+const productNames={
+ 'magnitna-gra-odyagni-lyalku':'Магнітна гра «Одягни ляльку»',
+ 'girlyanda-na-yalinku-kinskij-hvist-2-metri-200-led-10-nitok-8-rezhimiv-merehtinnya':'Гірлянда «Кінський хвіст» · 2 м, 200 LED, 10 ниток, 8 режимів',
+ 'girlyanda-na-yalinku-kinskij-hvist-2-metri-20-nitok-400-led-8-rezhimiv-merehtinnya':'Гірлянда «Кінський хвіст» · 2 м, 400 LED, 20 ниток, 8 режимів',
+ 'elektroprostiradlo-160-90sm-2-rezhimi-pidigrivu-prostiradlo-z-pidigrivom':'Електропростирадло · 160 × 90 см, 2 режими підігріву',
+ 'rozkishna-broshka':'Розкішна брошка',
+ 'svitlodiodna-girlyanda-shtora-rosa-3-2-m-z-usb-zhivlennyam-z-efektom-merehtinnya':'Гірлянда-штора «Роса» · 3 × 2 м, USB, мерехтіння',
+ 'dityachi-3d-pazli-kazkovi-budinochki':'Дитячі 3D-пазли «Казкові будиночки»',
+ 'nakidka-na-divan-z-volanami':'Накидка на диван з воланами',
+ 'gazovij-palnik-iz-regulyuvannyam-polumya':'Газовий пальник із регулюванням полум’я',
+ 'nabir-bigunkiv-dlya-bliskavok-30-sht':'Набір бігунків для блискавок · 30 шт.',
+ 'model-mammoth-pick-up-132':'Модель Mammoth Pick-up 132',
+ 'nabir-lanch-boksiv-4-sht':'Набір ланч-боксів · 4 шт.',
+ 'konduktor-dlya-sverdlinnya-otvoriv-pid-shkanti1':'Кондуктор для свердління отворів під шканти',
+ 'kulon-oberig-zahist-7-arhangeliv':'Кулон-оберіг «Захист 7 архангелів»',
+ 'universalni-montazhni-plastini-2-sht':'Універсальні монтажні пластини · 2 шт.',
+ 'chokhol-dlya-vazhelya-kpp':'Чохол для важеля КПП',
+ 'komplekt-dlya-zamini-sajlentblokiv':'Комплект для заміни сайлентблоків',
+ 'sprej-dlia-vidnovlennia-iasen':'Спрей для відновлення ясен',
+ 'vibroplatforma-dlya-domashnikh-trenuvanfb':'Віброплатформа для домашніх тренувань',
+ 'pristrij-dlya-vityaguvannya-shiyi':'Пристрій для витягування шиї',
+ 'trimach-dlya-tualetnogo-paperu':'Тримач для туалетного паперу',
+ 'anatomichni-ustilki-3-pari':'Анатомічні устілки · 3 пари',
+ 'nabir-dlya-almaznoyi-mozayiki':'Набір для алмазної мозаїки',
+ 'chohol-na-unitaz':'Чохол на унітаз',
+ 'chohol-na-unitaz.shop-dmax.store':'Чохол на унітаз',
+ 'kilimok-dlya-vannoyi-kimnati1':'Килимок для ванної кімнати',
+ 'nabir-silikonovih-obmezhuvachiv-6-sht':'Набір силіконових обмежувачів · 6 шт.',
+ 'plastina-dlya-ruchnogo-frezera3':'Пластина для ручного фрезера',
+ 'kavovij-stolik2':'Кавовий столик',
+ 'nabir-dityachih-kolgotok-2-pari':'Набір дитячих колготок · 2 пари',
+ 'nabir-ruchok-dlya-virizannya-6-sht':'Набір ручок для вирізання · 6 шт.',
+ 'nabir-mistkih-organajzeriv-2-sht':'Набір містких органайзерів · 2 шт.',
+ 'targandez.com/official/ukraine':'Targandez · засіб від тарганів',
+ 'bathseat.ukraine24.uno':'Сидіння для ванни',
+ 'microsatin.lux-son.com.ua':'Постільна білизна з мікросатину',
+ 'plastic-stelazh.biz.ua':'Пластиковий стелаж',
+ 'stelazh.bestsellerukr.shop':'Стелаж',
+ 'lezhak.home-line.shop':'Лежак',
+ 'pups-lyalka.trustman.store':'Лялька-пупс'
+}
+for(const n of [20,30,50])productNames['novorichna-led-girlyanda-mishura-rosa-'+n+'-m-z-usb-pultom-keruvannya-ta-8-rezhimami-svitinnya']='LED-гірлянда «Роса» · '+n+' м, USB, пульт, 8 режимів'
+function product(r){
+ if(!r.key)return
+ const [path,query]=r.key.split('?')
+ const host=path.split('/')[0]
+ if(/(^|\.)(instagram\.com|facebook\.com|fb\.com|fb\.me|t\.me|wa\.me|google\.com|goo\.gl|tiktok\.com|youtube\.com|youtu\.be|m\.me|bit\.ly)$/.test(host))return
+ if(Object.hasOwn(productNames,path))return [path==='chohol-na-unitaz.shop-dmax.store'?'chohol-na-unitaz|':path,productNames[path]]
+ if(!path.includes('/')||/\/(collections|catalog|categories|category|search|filter|events-and-discounts)\//i.test(path))return
+ const slug=pretty(path.split('/').pop()).toLowerCase().replace(/\.html?$/,'').replace(/^p\d{6,}-/,'').replaceAll('_','-').replace('rezhymamy','rezhimami')
+ if(!/^[\p{L}\d-]+$/u.test(slug)||!/\p{L}/u.test(slug)||['postilna-bilyzna','all-products','product-testosterone','shtory-i-tul'].includes(slug))return
+ const named=Object.hasOwn(productNames,slug)
+ if(!named&&(slug.length<10||slug.split('-').length<3))return
+ const params=new URLSearchParams(query)
+ const variant=[...params].filter(([key])=>/^(sku|variant|model|id|product_id|size|color)$/i.test(key)).map(x=>x.join('=')).sort().join('&')
+ const title=named?productNames[slug]:slug[0].toUpperCase()+slug.slice(1).replaceAll('-',' ')
+ return [slug+'|'+variant,title+(variant?' · '+variant:'')]
+}
+let products=[],rankPage=0,rankOpen='',sortBy='sellers',descending=true
+function indexProducts(){
+ const grouped=new Map()
+ let count=0,fromCopy=0,related=0
+ const labels=new Map()
+ for(const [key,rows] of lands){
+  if(!/^[^/?]+\/[^/?]{4,}/.test(key)||/(instagram\.com|facebook\.com|t\.me|youtube\.com|tiktok\.com|wa\.me)\/|\/(catalog|category|search|shop|store|index)([./?]|$)/i.test(key))continue
+  const known=rows.filter(r=>r.id&&r.productName)
+  if(new Set(known.map(r=>r.id)).size>=2&&new Set(known.map(r=>r.productName)).size===1)labels.set(key,known[0].productName)
+ }
+ for(const r of all){
+  const address=product(r)
+  r.inferredName=!address&&!r.productName?labels.get(r.key):''
+  const title=r.productName||r.inferredName
+  const item=address||(title?['copy:'+title.toLowerCase(),title]:null)
+  if(!item)continue
+  if(r.inferredName)related++;else if(!address)fromCopy++
+  const [key,name]=item
+  if(!grouped.has(key))grouped.set(key,{key,name,rows:[],stores:new Set(),sites:new Set()})
+  const g=grouped.get(key)
+  g.rows.push(r);g.stores.add(r.shop);if(r.key)g.sites.add(r.key);count++
+ }
+ products=[...grouped.values()].map(g=>({...g,ads:g.rows.length,sellers:g.stores.size,text:[g.name,g.key,...g.rows.map(r=>r.text)].join(' ').toLowerCase().replaceAll('-',' ')}))
+ $('#coverage').textContent='У рейтингу '+count+' із '+all.length+' оголошень. Додано за текстом · '+fromCopy+'. За іншими оголошеннями лендінгу · '+related+'. Без назви · '+(all.length-count)+'.'
+}
+function rankRender(){
+ if(location.hash!=='#products')return
+ const q=$('#rankQuery').value.toLowerCase().trim().replaceAll('-',' ')
+ const second=sortBy==='sellers'?'ads':'sellers'
+ const sorted=products.slice().sort((a,b)=>(descending?-1:1)*(a[sortBy]-b[sortBy])||b[second]-a[second]||a.name.localeCompare(b.name,'uk'))
+ const ads=$('#rankAds').value,sellers=$('#rankSellers').value
+ const results=sorted.map((g,i)=>({g,place:i+1})).filter(({g})=>g.text.includes(q)&&(!ads||g.ads===Number(ads))&&(!sellers||g.sellers===Number(sellers)))
+ $('#rankClear').disabled=!(q||ads||sellers)
+ $('#rankTotal').textContent=results.length
+ for(const key of ['ads','sellers']){
+  const b=$('#by'+key)
+  b.textContent=(key==='ads'?'Оголошень':'Продавців')+(key===sortBy?(descending?' ↓':' ↑'):' ↕')
+  b.parentElement.setAttribute('aria-sort',key!==sortBy?'none':descending?'descending':'ascending')
+ }
+ rankPage=Math.min(rankPage,Math.max(0,Math.ceil(results.length/size)-1))
+ const start=rankPage*size,body=$('#ranking>tbody')
+ body.replaceChildren()
+ $('#rankEmpty').hidden=!!results.length
+ for(const {g,place} of results.slice(start,start+size)){
+  const tr=el('tr',body)
+  el('td',tr,place,place<=3?'medal':'')
+  const td=el('td',tr)
+  const toggle=()=>{const y=tr.getBoundingClientRect().top;rankOpen=rankOpen===g.key?'':g.key;rankRender();const next=body.querySelectorAll(':scope>tr:not(.sub)')[results.findIndex(x=>x.g===g)-start];window.scrollBy(0,next.getBoundingClientRect().top-y)}
+  button(td,g.name,toggle,'plain')
+  el('small',td,(g.key.startsWith('copy:')?'За текстом · ':'')+'Лендінгів · '+g.sites.size)
+  el('td',tr,g.ads,sortBy==='ads'?'metric':'')
+  el('td',tr,g.sellers,sortBy==='sellers'?'metric':'')
+  const b=button(el('td',tr),rankOpen===g.key?'Згорнути ↑':'Деталі ↓',toggle)
+  b.setAttribute('aria-expanded',rankOpen===g.key)
+  if(rankOpen===g.key){
+   detail(tr,[...g.rows].sort((a,b)=>a.shop.localeCompare(b.shop)||a.date.localeCompare(b.date)),g.name)
+   tr.nextElementSibling.querySelector('button').onclick=toggle
+  }
+ }
+ $('#rankRange').textContent=(results.length?start+1:0)+'–'+Math.min(start+size,results.length)+' з '+results.length
+ $('#rankPrev').disabled=!rankPage
+ $('#rankNext').disabled=start+size>=results.length
+}
+for(const key of ['ads','sellers'])$('#by'+key).onclick=()=>{descending=sortBy===key?!descending:true;sortBy=key;rankPage=0;rankOpen='';rankRender()}
+for(const [id,d] of [['rankPrev',-1],['rankNext',1]])$('#'+id).onclick=()=>{rankPage+=d;rankOpen='';rankRender();$('#products article').scrollIntoView()}
+function filterRank(){rankPage=0;rankOpen='';rankRender()}
+for(const id of ['rankQuery','rankAds','rankSellers'])$('#'+id).oninput=filterRank
+$('#rankClear').onclick=()=>{
+ for(const id of ['rankQuery','rankAds','rankSellers'])$('#'+id).value=''
+ filterRank()
+}
+let trendPage=0,trendKey='',trendDay=''
+function trendGroups(rows,days){
+ const groups=new Map()
+ for(const r of rows){
+  if(!r.productName||!r.copy||!Number.isFinite(r.days)||r.days<0||r.days>=days*2)continue
+  const key=r.productName.toLocaleLowerCase('uk').replace(/[’ʼ]/g,"'").replace(/\s+/g,' ').trim()
+  if(!key)continue
+  if(!groups.has(key))groups.set(key,{key,name:r.productName,rows:[],now:0,before:0,shops:new Set(),bins:Array(14).fill(0)})
+  const g=groups.get(key)
+  g.rows.push(r)
+  if(r.days<days){g.now++;g.shops.add(r.shop)}else g.before++
+  g.bins[Math.floor((days*2-1-r.days)*7/days)]++
+ }
+ return [...groups.values()].map(g=>({...g,delta:g.now-g.before,sellers:g.shops.size}))
+}
+function trendRender(){
+ if(location.hash!=='#trends'||!trendDay)return
+ const days=Number($('#windowDays').value),sort=$('#trendSort').value
+ const query=$('#trendSearch').value.toLocaleLowerCase('uk').trim().replace(/[’ʼ]/g,"'")
+ const when=n=>fmt(new Date(Date.parse(trendDay)-n*86400000).toISOString().slice(0,10))
+ const previous=when(2*days-1)+' – '+when(days),current=when(days-1)+' – '+when(0)
+ $('#trendDates').textContent=current+' у порівнянні з '+previous
+ $('#trendTable th:nth-child(4)').textContent='Попередні '+days+' дн.'
+ $('#trendTable th:nth-child(5)').textContent='Останні '+days+' дн.'
+ const items=trendGroups(all,days).filter(g=>g.key.includes(query)&&(!$('#rising').checked||g.delta>0))
+ const score=g=>sort==='loss'?-g.delta:g[sort]
+ items.sort((a,b)=>score(b)-score(a)||b.now-a.now||b.sellers-a.sellers||a.name.localeCompare(b.name,'uk'))
+ $('#trendCount').textContent='Товарів · '+items.length
+ $('#trendCoverage').textContent='У джерелі '+all.length+' оголошень. Текст збережено для '+all.filter(r=>r.copy).length+', назву з опису визначено для '+all.filter(r=>r.copy&&r.productName).length+'.'
+ trendPage=Math.min(trendPage,Math.max(0,Math.ceil(items.length/size)-1))
+ const start=trendPage*size,body=$('#trendTable>tbody')
+ body.replaceChildren()
+ items.slice(start,start+size).forEach((g,i)=>{
+  const tr=el('tr',body)
+  el('td',tr,start+i+1)
+  const toggle=()=>{
+   const y=tr.getBoundingClientRect().top
+   trendKey=trendKey===g.key?'':g.key
+   trendRender()
+   const row=body.querySelectorAll(':scope>tr:not(.sub)')[i]
+   window.scrollBy(0,row.getBoundingClientRect().top-y)
+  }
+  const name=el('td',tr)
+  button(name,g.name,toggle,'plain')
+  const chart=el('div',el('td',tr),null,'bars')
+  const max=Math.max(...g.bins)
+  g.bins.forEach((n,j)=>{
+   const bar=el('i',chart)
+   bar.style.height=(n?Math.max(5,n*36/max):2)+'px'
+   const from=2*days-1-Math.ceil(j*days/7),to=2*days-Math.ceil((j+1)*days/7)
+   bar.title=when(from)+(to===from?'':' – '+when(to))+' · '+n
+  })
+  el('td',tr,g.before).title=previous
+  el('td',tr,g.now,'metric').title=current
+  const diff=el('td',tr)
+  el('b',diff,(g.delta>0?'+':'')+g.delta,g.delta>0?'age':g.delta<0?'down':'')
+  if(g.before)el('small',diff,(g.delta>0?'+':'')+Math.round(g.delta*100/g.before)+'%')
+  el('td',tr,g.sellers)
+  button(el('td',tr),trendKey===g.key?'Згорнути':'Деталі',toggle).setAttribute('aria-expanded',trendKey===g.key)
+  if(trendKey===g.key){
+   detail(tr,g.rows.slice().sort((a,b)=>a.days-b.days),g.name)
+   const sub=tr.nextElementSibling
+   sub.querySelector('button').onclick=toggle
+   sub.querySelectorAll('tbody tr').forEach(row=>{
+    const day=row.cells[2]
+    const d=day.firstChild.textContent.split('.').reverse().join('-')
+    el('small',day,d>=when(days-1).split('.').reverse().join('-')?'Останній період':'Попередній період')
+   })
+  }
+ })
+ $('#noTrends').hidden=!!items.length
+ $('#trendRange').textContent=(items.length?start+1:0)+'–'+Math.min(start+size,items.length)+' з '+items.length
+ $('#trendPrev').disabled=!trendPage;$('#trendNext').disabled=start+size>=items.length
+}
+for(const id of ['trendSearch','windowDays','trendSort','rising'])$('#'+id).oninput=()=>{trendPage=0;trendKey='';trendRender()}
+for(const [id,d] of [['trendPrev',-1],['trendNext',1]])$('#'+id).onclick=()=>{trendPage+=d;trendKey='';trendRender();$('#trends article').scrollIntoView()}
+function route(){
+ const rank=location.hash==='#products',trends=location.hash==='#trends'
+ $('#trends').hidden=!trends
+ $('#toTrends').classList.toggle('selected',trends)
+ $('#products').hidden=!rank;$('#searchView').hidden=rank||trends
+ $('#toRank').classList.toggle('selected',rank);$('#toAds').classList.toggle('selected',!rank&&!trends)
+ document.title=(trends?'Тренди товарів':rank?'Топ товарів':'Пошук товарів')+' · Facebook Ads'
+ rankRender();trendRender();window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',route)
+route()
+
+const cloud={"url": "https://aqvmkxihuuzugjsyqail.supabase.co", "key": "sb_publishable_WMvz8J0am-_dh2X9Xv8rsg_ri-d79e8"}
+let readToken=''
+async function cloudData(file,v){
+ async function call(action,data={}){
+  const response=await fetch(cloud.url+'/rest/v1/rpc/facebook_sync',{
+   method:'POST',headers:{apikey:cloud.key,'Content-Type':'application/json'},
+   body:JSON.stringify({token:readToken,action,data}),signal:AbortSignal.timeout(60000),redirect:'error'})
+  if(!response.ok){
+   if([401,403].includes(response.status))readToken=''
+   throw Error('Supabase '+response.status)
+  }
+  return response.json()
+ }
+ const status=await call('status')
+ if(!status.v)throw Error('Очікуємо на перший збір')
+ if(!status.files.includes(file))file=''
+ const day=new Date()
+ const iso=d=>d.toLocaleDateString('sv-SE',{timeZone:'Europe/Kyiv'})
+ const today=iso(day),yesterday=iso(new Date(+day-86400000))
+ const version=status.v+today+file
+ if(version===v)return new Response(null,{status:204})
+ const rows=[]
+ for(let offset=0;rows.length<status.counts[file];offset+=6){
+  const blocks=await call('read',{file,v:status.v,offset})
+  if(!blocks.length)throw Error('Неповна відповідь')
+  for(const block of blocks)for(const r of block){r[13]=r[13].slice(0,350);rows.push(r)}
+ }
+ if(rows.length!==status.counts[file])throw Error('Кількість оголошень змінилась')
+ const daily={today:status.daily[today]||0,yesterday:status.daily[yesterday],fresh:status.fresh[today]||0}
+ return {ok:true,status:200,json:async()=>({file,files:status.files,updated:status.updated,today,daily,rows,v:version})}
+}
+let refreshTimer
+async function load(){
+ clearTimeout(refreshTimer)
+ const token=++request
+ try{
+  const res=await cloudData($('#files').value,version)
+  if(token!==request)return
+  if(!res.ok)throw Error()
+  if(res.status!==204){
+   const data=await res.json()
+   if(token!==request)return
+   const sel=$('#files');sel.replaceChildren(new Option('Уся база',''))
+   for(const f of data.files)sel.add(new Option(f.replace(/^Facebook-(....)(..)(..)-(..)(..)(..).*$/,'$3.$2.$1 · $4:$5:$6'),f))
+   sel.value=data.file
+   $('#source').textContent=sel.selectedOptions[0].textContent+' ▾'
+   $('#legacy').textContent=data.rows.some(r=>r[10])?'Записи без ID зіставлено за датою старту, магазином і лендінгом.':''
+   $('#updated').textContent=data.updated?'Записано '+data.updated:'База порожня'
+   showDaily(data);prepare(data.rows,data.today);indexProducts();render();rankRender();trendDay=data.today;trendRender();version=data.v
+  }
+  gateDialog.close()
+  $('#status').className=''
+  $('#status').textContent=(cloud?'Supabase · ':'Автооновлення · ')+new Date().toLocaleTimeString('uk-UA')
+ }catch(e){
+  if(token!==request)return
+  if(!readToken || gateDialog.open){
+   if(!gateDialog.open)location.reload()
+   $('#login small').textContent=readToken?'Помилка завантаження. Спробуйте ще раз.':'Невірний код доступу'
+   return
+  }
+  $('#status').className='error'
+  $('#status').textContent=cloud?'Supabase · '+e.message+' · повтор через хвилину':'Не вдалося завантажити дані. Повтор через 5 с'
+ }finally{
+  if(token===request && !gateDialog.open)refreshTimer=setTimeout(load,60000)
+ }
+}
+$('#files').onchange=()=>{trendPage=0;trendKey='';rankPage=0;rankOpen='';version='';$('details').open=false;reset();load()}
+document.addEventListener('click',e=>{if(!e.target.closest('details'))$('details').open=false})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('details').open=false;opened=null;render()}})
+choose(0)
+const gateDialog=$('#gate')
+gateDialog.oncancel=e=>e.preventDefault()
+gateDialog.showModal()
+$('#logout').onclick=()=>location.reload()
+$('#login').onsubmit=async e=>{
+ e.preventDefault()
+ const btn=$('#login button')
+ if(btn.disabled)return
+ readToken=$('#access').value.trim()
+ $('#access').value=''
+ $('#login small').textContent=''
+ btn.disabled=true
+ btn.textContent='Завантажуємо оголошення…'
+ try{await load()}finally{btn.disabled=false;btn.textContent='Увійти'}
+}
+</script></html>
+
