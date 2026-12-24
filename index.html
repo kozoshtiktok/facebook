@@ -32,6 +32,14 @@ tr:hover>td{background:#fafcff}.btn,td button{font-size:14px;color:#1d53c5;paddi
 #rankEmpty{text-align:center;padding:40px}
 #products #coverage{margin:4px 0}
 #products .sub>td{text-align:left}
+#products h1{margin-right:auto}
+#onlyFavorites{font-size:14px;color:#2459c8;min-height:44px}
+#onlyFavorites[aria-pressed=true]{background:#2459d8;color:white;border-color:#2459d8}
+#onlyFavorites svg{fill:#ffca50;stroke:#ac6900}
+.productTitle{display:flex;align-items:center;gap:10px}
+.favorite{padding:7px;color:#8698b3;border-color:transparent;background:transparent;flex:none}
+.favorite:hover,.favorite[aria-pressed=true]{color:#b36a00;background:#fff7df;border-color:#ffe6a5}
+.favorite[aria-pressed=true] svg{fill:#ffca50}
 #searchView article>.head>div:first-child{flex:1 1 240px}
 #searchView article>.head>.controls{margin-left:auto}
 #daily{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:-4px 0 17px;color:#50627d;font-size:14px}
@@ -87,7 +95,9 @@ tr:hover>td{background:#fafcff}.btn,td button{font-size:14px;color:#1d53c5;paddi
 <div class="pager"><span id="range"></span><div class="buttons"><button id="prev">‹ Назад</button><button id="next">Далі ›</button></div></div></article>
 <small id="foot">Кількість реклами й продавців розраховано за вибраним збором. Вік реклами рахується від дати старту.</small></main>
 <main id="products" hidden>
-<header><h1>Топ товарів</h1><label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="rankQuery" placeholder="Товар, магазин або лендінг" aria-label="Пошук у рейтингу"></label></header>
+<header><h1>Топ товарів</h1>
+<button id="onlyFavorites" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 15 9l7 .9-5.1 4.9 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 9.9 9 9Z"/></svg>Улюблені <span id="favoriteCount">0</span></button>
+<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="rankQuery" placeholder="Товар, магазин або лендінг" aria-label="Пошук у рейтингу"></label></header>
 <article><div class="head"><div><h2>Рейтинг <span id="rankTotal" class="metric"></span></h2>
 <small id="coverage"></small><small>Назви з адрес та текстів приблизні. Одна назва може об’єднувати різні моделі. У деталях можна перевірити продавців і сайти.</small></div>
 <div id="rankFilters">
@@ -461,6 +471,50 @@ function product(r){
  return [slug+'|'+variant,title+(variant?' · '+variant:'')]
 }
 let products=[],rankPage=0,rankOpen='',sortBy='sellers',descending=true
+let favorites=new Set(),favoriteKey='',onlyFavorites=false
+function readFavorites(){
+ const keys=JSON.parse(localStorage.getItem(favoriteKey)||'[]')
+ if(!Array.isArray(keys))throw Error()
+ return new Set(keys)
+}
+async function loadFavorites(owner){
+ favoriteKey='facebook-ads:products:'+owner
+ favorites=new Set()
+ try{
+  favorites=window.desktopFavorites?new Set(await window.desktopFavorites()):readFavorites()
+ }catch{notice('Не вдалося прочитати улюблені товари.')}
+ rankRender()
+}
+window.addEventListener('storage',e=>{
+ if(e.key===favoriteKey||e.key===null)loadFavorites(favoriteKey.slice('facebook-ads:products:'.length))
+})
+function favoriteSummary(){
+ $('#favoriteCount').textContent=products.filter(g=>favorites.has(g.key)).length
+ $('#onlyFavorites').setAttribute('aria-pressed',onlyFavorites)
+}
+function favoriteState(b,g){
+ const active=favorites.has(g.key)
+ b.setAttribute('aria-pressed',active)
+ b.title=active?'Прибрати з улюблених':'Додати в улюблені'
+ b.setAttribute('aria-label',b.title+' — '+g.name)
+}
+async function toggleFavorite(b,g){
+ const add=!favorites.has(g.key)
+ b.disabled=true
+ try{
+  if(window.desktopFavorites)favorites=new Set(await window.desktopFavorites(g.key,add))
+  else{
+   const next=readFavorites()
+   if(add)next.add(g.key);else next.delete(g.key)
+   localStorage.setItem(favoriteKey,JSON.stringify([...next]))
+   favorites=next
+  }
+  if(onlyFavorites||!b.isConnected)rankRender()
+  else{favoriteState(b,g);favoriteSummary()}
+ }catch{notice('Не вдалося зберегти зміни в улюблених.')}
+ finally{b.disabled=false}
+}
+$('#onlyFavorites').onclick=()=>{onlyFavorites=!onlyFavorites;filterRank()}
 function indexProducts(){
  const grouped=new Map()
  let count=0,fromCopy=0,related=0,fromSlug=0
@@ -491,8 +545,9 @@ function rankRender(){
  const second=sortBy==='sellers'?'ads':'sellers'
  const sorted=products.slice().sort((a,b)=>(descending?-1:1)*(a[sortBy]-b[sortBy])||b[second]-a[second]||a.name.localeCompare(b.name,'uk'))
  const ads=$('#rankAds').value,sellers=$('#rankSellers').value
- const results=sorted.map((g,i)=>({g,place:i+1})).filter(({g})=>g.text.includes(q)&&(!ads||g.ads===Number(ads))&&(!sellers||g.sellers===Number(sellers)))
- $('#rankClear').disabled=!(q||ads||sellers)
+ favoriteSummary()
+ const results=sorted.map((g,i)=>({g,place:i+1})).filter(({g})=>(!onlyFavorites||favorites.has(g.key))&&g.text.includes(q)&&(!ads||g.ads===Number(ads))&&(!sellers||g.sellers===Number(sellers)))
+ $('#rankClear').disabled=!(q||ads||sellers||onlyFavorites)
  $('#rankTotal').textContent=results.length
  for(const key of ['ads','sellers']){
   const b=$('#by'+key)
@@ -503,10 +558,15 @@ function rankRender(){
  const start=rankPage*size,body=$('#ranking>tbody')
  body.replaceChildren()
  $('#rankEmpty').hidden=!!results.length
+ $('#rankEmpty').textContent=onlyFavorites&&!favorites.size?'Натисніть зірочку біля товару в рейтингу, щоб додати його в улюблені.':onlyFavorites?'Улюблених товарів у цій вибірці немає.':'Товарів не знайдено'
  for(const {g,place} of results.slice(start,start+size)){
   const tr=el('tr',body)
   el('td',tr,place,place<=3?'medal':'')
-  const td=el('td',tr)
+  const title=el('div',el('td',tr),'','productTitle')
+  const star=button(title,'',()=>toggleFavorite(star,g),'favorite')
+  star.append($('#onlyFavorites svg').cloneNode(true))
+  favoriteState(star,g)
+  const td=el('div',title)
   const toggle=()=>{const y=tr.getBoundingClientRect().top;rankOpen=rankOpen===g.key?'':g.key;rankRender();const next=body.querySelectorAll(':scope>tr:not(.sub)')[results.findIndex(x=>x.g===g)-start];window.scrollBy(0,next.getBoundingClientRect().top-y)}
   button(td,g.name,toggle,'plain')
   el('small',td,(g.key.startsWith('copy:')?(g.rows.every(r=>r.productName)?'За текстом · ':g.rows.every(r=>r.urlName)?'За адресою · ':'За текстом і лендінгом · '):'')+'Лендінгів · '+g.sites.size)
@@ -528,6 +588,7 @@ for(const [id,d] of [['rankPrev',-1],['rankNext',1]])$('#'+id).onclick=()=>{rank
 function filterRank(){rankPage=0;rankOpen='';rankRender()}
 for(const id of ['rankQuery','rankAds','rankSellers'])$('#'+id).oninput=filterRank
 $('#rankClear').onclick=()=>{
+ onlyFavorites=false
  for(const id of ['rankQuery','rankAds','rankSellers'])$('#'+id).value=''
  filterRank()
 }
@@ -767,6 +828,7 @@ async function startAuth(){
    showAuth('reset')
   }else if(session){
    showLoading()
+   await loadFavorites(session.user.id)
    await load()
   }else showAuth('login')
  }catch{say('Перевірте з’єднання та повторіть спробу.')}
@@ -794,6 +856,8 @@ form.onsubmit=async e=>{
    if(error)return say(error.status===429?'Забагато спроб. Спробуйте пізніше.':'Перевірте пошту й пароль та підтвердження адреси.')
   }
   showLoading()
+  const {data:{session}}=await client.auth.getSession()
+  await loadFavorites(session.user.id)
   await load()
  }catch{say('Перевірте з’єднання та повторіть спробу.')}
  finally{working(false)}
