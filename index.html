@@ -66,6 +66,10 @@ tr:hover>td{background:#fafcff}.btn,td button{font-size:14px;color:#1d53c5;paddi
 #gate label{display:block;margin:14px 0;font-size:14px;font-weight:600}
 #gate input{cursor:text;font-weight:400}
 #gate [hidden]{display:none}
+#gate.loading h2{font-size:17px;font-weight:500}
+#gate.loading h2::before{content:'';display:inline-block;width:16px;height:16px;margin-right:10px;vertical-align:middle;border:2px solid #dae5ff;border-top-color:#2459d8;border-radius:50%;animation:gateSpin .8s linear infinite}
+@keyframes gateSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#gate.loading h2::before{animation:none}}
 #gate #switchMode{background:transparent;color:#2459d8;border:0;margin-top:4px}
 #gate small{text-align:center}
 </style><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
@@ -109,16 +113,17 @@ tr:hover>td{background:#fafcff}.btn,td button{font-size:14px;color:#1d53c5;paddi
 </main>
 <div id="notice" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/dist/umd/supabase.js" integrity="sha384-g8TQpKstPpyDTjwOLNQvGR++9KAGGvtxWv+P5XmDd3QZQx1jie8r1hx0gVpD+cdb" crossorigin="anonymous"></script>
-<dialog id="gate" aria-labelledby="loginTitle"><form id="login">
+<dialog id="gate" class="loading" aria-labelledby="loginTitle"><form id="login">
 <div class="brand"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Facebook Ads</div>
-<h2 id="loginTitle">Вхід до аналітики</h2>
-<fieldset disabled>
+<h2 id="loginTitle" aria-live="polite">Завантажуємо аналітику…</h2>
+<fieldset hidden disabled>
 <label id="emailField">Електронна пошта<input required type="email" id="email" autofocus autocomplete="username" placeholder="name@example.com"></label>
 <label id="passField">Пароль<input required type="password" id="pass" autocomplete="current-password"></label>
 <label id="confirmField" hidden>Повторіть пароль<input required disabled type="password" id="confirmPass" autocomplete="new-password"></label>
 <button id="authSubmit" type="submit">Увійти</button>
 <button id="switchMode" type="button">Забули пароль?</button>
 </fieldset><small id="authNote" role="status" aria-live="polite"></small>
+<button type="button" id="retryLoad" hidden>Спробувати ще раз</button>
 </form></dialog><script>
 const $=s=>document.querySelector(s),size=30
 let visibleShops,all=[],version='',request=0,mode=0,page=0,opened=null,shops,lands
@@ -688,11 +693,27 @@ const note=$('#authNote'), submit=$('#authSubmit'), switchMode=$('#switchMode')
 let client, authMode='login', busy=false, leaving=false
 gateDialog.oncancel=e=>e.preventDefault()
 gateDialog.showModal()
+const fields=form.querySelector('fieldset'),retryLoad=$('#retryLoad')
+retryLoad.onclick=()=>location.reload()
+function showLoading(){
+ fields.hidden=true
+ gateDialog.classList.add('loading')
+ $('#loginTitle').textContent='Завантажуємо оголошення…'
+ say('')
+}
 function say(message,ok=false){
+ if(message&&!ok&&fields.hidden){
+  gateDialog.classList.remove('loading')
+  $('#loginTitle').textContent='Помилка завантаження'
+  retryLoad.hidden=false
+ }
  note.textContent=message
  note.style.color=ok?'#146d49':'#af253d'
 }
 function showAuth(next,message=''){
+ gateDialog.classList.remove('loading')
+ fields.hidden=false
+ retryLoad.hidden=true
  authMode=next
  if(!gateDialog.open)gateDialog.showModal()
  const reset=authMode==='reset',forgot=authMode==='forgot'
@@ -709,7 +730,7 @@ function showAuth(next,message=''){
 }
 function working(on){
  busy=on
- form.querySelector('fieldset').disabled=on
+ fields.disabled=on||fields.hidden
 }
 async function leave(){
  if(leaving)return
@@ -745,7 +766,7 @@ async function startAuth(){
    sessionStorage.setItem('fb-reset','1')
    showAuth('reset')
   }else if(session){
-   say('Завантажуємо оголошення…',true)
+   showLoading()
    await load()
   }else showAuth('login')
  }catch{say('Перевірте з’єднання та повторіть спробу.')}
@@ -767,13 +788,12 @@ form.onsubmit=async e=>{
    const {error}=await client.auth.updateUser({password:pass.value})
    if(error)return say('Спробуйте інший пароль або запросіть нове посилання.')
    sessionStorage.removeItem('fb-reset')
-   showAuth('login')
   }else{
    const {error}=await client.auth.signInWithPassword({email:email.value.trim(),password:pass.value})
    pass.value=''
    if(error)return say(error.status===429?'Забагато спроб. Спробуйте пізніше.':'Перевірте пошту й пароль та підтвердження адреси.')
   }
-  say('Завантажуємо оголошення…',true)
+  showLoading()
   await load()
  }catch{say('Перевірте з’єднання та повторіть спробу.')}
  finally{working(false)}
