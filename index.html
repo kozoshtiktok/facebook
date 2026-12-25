@@ -99,7 +99,7 @@ tr:hover>td{background:#fafcff}.btn,td button{font-size:14px;color:#1d53c5;paddi
 <button id="onlyFavorites" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 15 9l7 .9-5.1 4.9 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 9.9 9 9Z"/></svg>Улюблені <span id="favoriteCount">0</span></button>
 <label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="rankQuery" placeholder="Товар, магазин або лендінг" aria-label="Пошук у рейтингу"></label></header>
 <article><div class="head"><div><h2>Рейтинг <span id="rankTotal" class="metric"></span></h2>
-<small id="coverage"></small><small>Назви з адрес та текстів приблизні. Одна назва може об’єднувати різні моделі. У деталях можна перевірити продавців і сайти.</small></div>
+<small id="coverage"></small><small>Назви з позначкою «ШІ» приблизні. Перевірити товар можна в деталях оголошення.</small></div>
 <div id="rankFilters">
 <label>Оголошення<input type="number" id="rankAds" min="1" step="1" inputmode="numeric" placeholder="Усі"></label>
 <label>Продавці<input type="number" id="rankSellers" min="1" step="1" inputmode="numeric" placeholder="Усі"></label>
@@ -158,13 +158,13 @@ function fmt(d){return d?d.split('-').reverse().join('.'):'—'}
 function pretty(s){try{return decodeURI(s)}catch{return s}}
 function prepare(rows,today){
  const day=new Date(today+'T00:00:00')
- all=rows.map(([date,name,url,key,id,shop,pid,profile,first,last,legacy,dateID,productName='',copy='',urlName=''])=>{
+ all=rows.map(([date,name,url,key,id,shop,pid,profile,first,last,legacy,dateID,productName='',copy='',urlName='',aiName=''])=>{
   if(urlName)productName=''
   if(['instagram.com','m.instagram.com','t.me','youtube.com','tiktok.com','m.me','wa.me'].includes(key.split('?')[0])){key='';url=''}
   const start=new Date(date+'T00:00:00'),ann=new Date(start)
   ann.setDate(1);ann.setMonth(ann.getMonth()+1)
   ann.setDate(Math.min(start.getDate(),new Date(ann.getFullYear(),ann.getMonth()+1,0).getDate()))
-  return {date,name,url,key,id,shop,pid,profile,first,last,legacy,productName,copy,urlName,firstID:dateID||first,old:ann<=day,days:Math.round((day-start)/86400000),fresh:first===today,text:[name,url,pretty(key),copy,productName,urlName].join(' ').toLowerCase()}
+  return {date,name,url,key,id,shop,pid,profile,first,last,legacy,productName,copy,urlName,aiName,firstID:dateID||first,old:ann<=day,days:Math.round((day-start)/86400000),fresh:first===today,text:[name,url,pretty(key),copy,productName,urlName,aiName].join(' ').toLowerCase()}
  })
  if(opened?.kind==='shop')opened.key=all.find(r=>JSON.stringify([r.shop,r.id,r.date,r.key])===opened.identity)
  shops=group(all,'shop');lands=group(all,'key')
@@ -412,6 +412,98 @@ document.addEventListener('click',e=>{
  background(a.href)
 })
 function link(td,url,text){const a=el('a',td,text);a.href=url;a.rel='noopener noreferrer';a.target='_blank';return a}
+const localNames={}
+const initialAiNames={
+ '3242-2151-zhinochyj-trymer-brytva-2-v-1-fb':'Жіночий тример-бритва 2 в 1',
+ 'nabir-perlinnoyi-mozayiki-rizdvo':'Набір перлинної мозаїки «Різдво»',
+ 'krosivky-adidas-gazelle-black':'Чорні кросівки Adidas Gazelle',
+ 'antyczelyulitnyj-krem-dlya-tila':'Антицелюлітний крем для тіла',
+ 'protylidnyi-reahent-greenup-3-kh':'Протиожеледний реагент GreenUp · 3 кг',
+ 'nabir-novorichnih-navolochok-2-sht':'Набір новорічних наволочок · 2 шт.',
+ 'obyemni-antistres-nalipki-6-sht':'Об’ємні наліпки-антистрес · 6 шт.',
+ 'popcorn-pens-3d-markery':'3D-маркери Popcorn Pens',
+ 'dekorativna-skatertina-140-h-180-sm':'Декоративна скатертина · 140 × 180 см',
+ 'sprej-shpaklivka-dlia-stin':'Спрей-шпаклівка для стін',
+ 'nabir-zhinochih-trusiv-7-sht1':'Набір жіночих трусів · 7 шт.',
+ 'trusy-slipy-7-sht-v-upakovke':'Труси-сліпи · 7 шт.',
+ 'novorichnij-nabir-dlya-tvorchosti':'Новорічний набір для творчості',
+ 'model-avto-nissan-x-trail':'Модель автомобіля Nissan X-Trail',
+ 'kavovi-nabory-kavy-v-zernakh-lavazza-qualita-oro-1-kh-ta-lavazza-oro-mountain-grown-1-kh':'Кава в зернах Lavazza Qualità Oro та Oro Mountain Grown · 2 × 1 кг',
+ 'nasadka-na-diskovu-pilu-dlya-znyattya-faski':'Насадка на дискову пилу для зняття фаски',
+ 'sprej-dlya-suglobiv':'Спрей для суглобів',
+ 'chekhol-dlia-iphone-17-pro-max-rimova-aluminium-case-silver':'Сріблястий алюмінієвий чохол Rimova для iPhone 17 Pro Max',
+ 'bandazh-dlya-gomilkovostopnogo-sugloba':'Бандаж для гомілковостопного суглоба',
+ 'domashniy-kostyum-61b74c17':'Домашній костюм',
+ 'myakij-pled-iz-milim-dizajnom':'М’який плед із малюнком',
+ 'vibromasazher-kiltse-2':'Вібромасажер-кільце',
+ '3100-vibromasazher-kiltse-fb':'Вібромасажер-кільце',
+ 'kitchen-foil-2m-60cm':'Кухонна фольга · 2 м × 60 см',
+ 'zasib-dlia-vidnovlennia-keramiky':'Засіб для відновлення кераміки',
+ 'nichnyk-proektor-zorianoho-neba':'Нічник-проєктор зоряного неба',
+ 'nabir-avtomobilnih-nalipok-2-sht':'Автомобільні наліпки · 2 шт.',
+ 'model-avto-toyota-prado1':'Модель автомобіля Toyota Prado',
+ 'novorichni-kulki-skrinki-4-sht':'Новорічні кульки-скриньки · 4 шт.',
+ 'nabir-dlya-vidalennya-vmyatin':'Набір для видалення вм’ятин',
+ 'nabir-trimachiv-dlya-servetok-16-sht1':'Тримачі для серветок · 16 шт.',
+ 'chohol-dlya-yevrokuba-na-1000-l':'Чохол для єврокуба на 1000 л',
+ 'model-retroavto-rolls-royce-phantom-i':'Модель ретроавтомобіля Rolls-Royce Phantom I',
+ 'ustilki-z-pidigrivom-vid-usb-power-bank-rozmir-35-46-sm':'Устілки з USB-підігрівом · розміри 35–46',
+ 'muzikalna-igrashka-did-moroz-shho-karabkayetsya-po-lantsyuzhku':'Музична іграшка «Дід Мороз на ланцюжку»',
+ 'nabir-dvostoronnikh-termostrichok-3-sht':'Двосторонні термострічки · 3 шт.',
+ 'lazerniy-budivelniy-riven-4dfb':'Лазерний будівельний рівень 4D',
+ 'oliia-tamanu-10-ml':'Олія таману · 10 мл',
+ 'nabir-dlya-shittya':'Набір для шиття',
+ 'model-turistichnogo-avtobusa':'Модель туристичного автобуса',
+ 'chohol-dlya-kerma-avto':'Чохол на кермо автомобіля',
+ 'zhinochij-magnitnij-braslet2':'Жіночий магнітний браслет',
+ 'oukitel-p1000e-plus-1800-vt-1024-vthod':'Зарядна станція Oukitel P1000E Plus · 1800 Вт, 1024 Вт·год',
+ 'dekorativnij-kilimok-80-h-50-sm3':'Декоративний килимок · 80 × 50 см',
+ 'nabir-dlya-stvorennya-novorichnih-magnitiv':'Набір для створення новорічних магнітів',
+ 'ecoflow-delta-3-yevropeyska-versiia':'Зарядна станція EcoFlow Delta 3 · європейська версія',
+ 'oukitel-p2001e-plus-2400-vt-2048-vthod':'Зарядна станція Oukitel P2001E Plus · 2400 Вт, 2048 Вт·год',
+ 'krosivky-air-jordan-12-retro-flu-game-2025-black-red':'Чорно-червоні кросівки Air Jordan 12 Retro Flu Game 2025',
+ 'miniatyurna-sokira-na-pidstavci':'Мініатюрна сокира на підставці',
+ 'krapli-dlia-dohliadu-za-vukhamy':'Краплі для догляду за вухами',
+ 'vidnovlennya-blisku-metalu':'Засіб для відновлення блиску металу',
+ 'shpaklivka-dlia-stin':'Шпаклівка для стін',
+ 'igraska-nabir-2v1-tral-i-budivelnii-kran-cars-s-cj-4533955-riznokolyorovii-6900071204977':'Іграшковий трал і будівельний кран 2 в 1 Cars S-CJ-4533955',
+ 'shitka-dlya-dushu':'Щітка для душу',
+ 'senzorna-igrashka-zroby-morozyvo':'Сенсорна іграшка «Зроби морозиво»',
+ 'samoklejni-shpaleri-dlya-kuhni':'Самоклейні шпалери для кухні',
+ '19-red-roses':'Букет із 19 червоних троянд',
+ 'chokhol-na-stilets-z-zhatky-forma-kruhla-kava-z-molokom-501':'Круглий чохол на стілець із жатки · кава з молоком 501',
+ 'merezhevij-zaryadnij-pristrij2':'Мережевий зарядний пристрій',
+ 'nabir-originalnih-navolochok-2-sht':'Набір наволочок · 2 шт.',
+ 'holf-u-rubchyk-uniqlo-z-serii-100-extra-fine-merino-4':'Гольф у рубчик Uniqlo 100% Extra Fine Merino',
+ 'bandazhi-dlya-gomilkostopiv-2-sht':'Бандажі для гомілковостопних суглобів · 2 шт.',
+ 'chokhol-na-kutovyi-kukhonyi-dyvan-bez-pidlokitnykiv-kava-z-molokom-501':'Чохол на кутовий кухонний диван без підлокітників · кава з молоком 501',
+ 'nabir-organajzeriv-4-sht':'Набір органайзерів · 4 шт.',
+ 'universalnij-ushilnyuvach-5-m':'Універсальний ущільнювач · 5 м',
+ 'chokhol-na-stilets-z-zhatky-forma-kruhla-siryi-506':'Круглий чохол на стілець із жатки · сірий 506',
+ 'shchitka-dlia-rozchisuvannia-shersti':'Щітка для розчісування шерсті',
+ 'nabir-dlya-vishivannya-rizdvyanih-prikras':'Набір для вишивання різдвяних прикрас',
+ 'forma-dlya-brauni':'Форма для брауні',
+ 'zatiskach-dlya-volossya11':'Затискач для волосся',
+ 'albom-dlya-banknot-zi-znimnimi-arkushami':'Альбом для банкнот зі знімними аркушами',
+ 'nabir-universalnih-drushlyakiv-2-sht':'Набір універсальних друшляків · 2 шт.',
+ 'casio-ef-527d-1avef-1':'Годинник Casio EF-527D-1AVEF',
+ 'chokhol-na-kutovyi-kukhonyi-dyvan-bez-pidlokitnykiv-chornyi-509':'Чохол на кутовий кухонний диван без підлокітників · чорний 509',
+ 'stil-parker-slide-d800':'Стіл Parker Slide D800',
+ 'chokhol-na-krislo-tsilnyi-kava-z-molokom-501':'Цільний чохол на крісло · кава з молоком 501',
+ 'fen-shhtka-dyson-airsmooth-hb-01-ceramic-pinkrose-gold':'Фен-щітка Dyson AirSmooth HB-01 Ceramic Pink / Rose Gold',
+ 'bus-water-bottle':'Пляшка для води Bus',
+ 'nabir-dlya-ochishhennya-kontaktiv-akb':'Набір для очищення контактів акумулятора',
+ 'nabir-bit-6-sht':'Набір біт · 6 шт.',
+ 'antistatichnij-remin-dlya-avto':'Антистатичний ремінь для авто',
+ 'mistka-zhinocha-suma1':'Містка жіноча сумка',
+ 'rc-magnet-snake':'Радіокерована змія Magnet Snake',
+ 'model-avto-mercedes-benz-g632':'Модель автомобіля Mercedes-Benz G63',
+ 'avtomatichnij-aromatizator-dlya-avtomobilya-luxury-aroma-z-datchikom-ruhu-ta-6-parfumami':'Автоароматизатор Luxury Aroma з датчиком руху та 6 ароматами',
+ 'cholovicha-pidviska-amulet-myhajla':'Чоловіча підвіска «Амулет Михаїла»',
+ 'aktyvnyi-protyzapalnyi-krem-z-benzoil-peroksydom-4-braderm-kurac-cream-30-ml':'Крем Braderm Kurac з бензоїлпероксидом 4% · 30 мл',
+ 'nabir-novorichnih-nichnikiv-2-sht':'Новорічні нічники · 2 шт.',
+ 'vovnianyy-zhaket-premium-serii-uniqlo-c':'Вовняний жакет Uniqlo C'
+}
 const productNames={
  'magnitna-gra-odyagni-lyalku':'Магнітна гра «Одягни ляльку»',
  'girlyanda-na-yalinku-kinskij-hvist-2-metri-200-led-10-nitok-8-rezhimiv-merehtinnya':'Гірлянда «Кінський хвіст» · 2 м, 200 LED, 10 ниток, 8 режимів',
@@ -468,7 +560,7 @@ function product(r){
  const params=new URLSearchParams(query)
  const variant=[...params].filter(([key])=>/^(sku|variant|model|id|product_id|size|color)$/i.test(key)).map(x=>x.join('=')).sort().join('&')
  const title=named?productNames[slug]:slug[0].toUpperCase()+slug.slice(1).replaceAll('-',' ')
- return [slug+'|'+variant,title+(variant?' · '+variant:'')]
+ return [slug+'|'+variant,title+(variant?' · '+variant:''),!named&&/^[a-z0-9-]+$/.test(slug)]
 }
 let products=[],rankPage=0,rankOpen='',sortBy='sellers',descending=true
 let favorites=new Set(),favoriteKey='',onlyFavorites=false
@@ -517,7 +609,7 @@ async function toggleFavorite(b,g){
 $('#onlyFavorites').onclick=()=>{onlyFavorites=!onlyFavorites;filterRank()}
 function indexProducts(){
  const grouped=new Map()
- let count=0,fromCopy=0,related=0,fromSlug=0
+ let count=0
  const labels=new Map()
  for(const [key,rows] of lands){
   if(!/^[^/?]+\/[^/?]{4,}/.test(key)||/(instagram\.com|facebook\.com|t\.me|youtube\.com|tiktok\.com|wa\.me)\/|\/(catalog|category|search|shop|store|index)([./?]|$)/i.test(key))continue
@@ -530,14 +622,30 @@ function indexProducts(){
   const title=r.productName||r.urlName||r.inferredName
   const item=address||(title?['copy:'+title.toLowerCase(),title]:null)
   if(!item)continue
-  if(r.inferredName)related++;else if(!address&&r.urlName)fromSlug++;else if(!address)fromCopy++
-  const [key,name]=item
-  if(!grouped.has(key))grouped.set(key,{key,name,rows:[],stores:new Set(),sites:new Set()})
+  const [key,name,untranslated]=item
+  if(!grouped.has(key))grouped.set(key,{key,name,untranslated,rows:[],stores:new Set(),sites:new Set()})
   const g=grouped.get(key)
   g.rows.push(r);g.stores.add(r.shop);if(r.key)g.sites.add(r.key);count++
  }
- products=[...grouped.values()].map(g=>({...g,ads:g.rows.length,sellers:g.stores.size,text:[g.name,g.key,...g.rows.map(r=>r.text)].join(' ').toLowerCase().replaceAll('-',' ')}))
- $('#coverage').textContent='У рейтингу '+count+' із '+all.length+' оголошень. Додано за текстом · '+fromCopy+'. За словником адрес · '+fromSlug+'. За іншими оголошеннями лендінгу · '+related+'. Без назви · '+(all.length-count)+'.'
+ products=[...grouped.values()]
+ for(const g of products){
+  if(g.untranslated){
+   const slug=g.key.split('|')[0]
+   const ai=initialAiNames[slug]||localNames[slug]||g.rows.find(r=>r.aiName)?.aiName
+   const names=new Set(g.rows.map(r=>r.productName||r.urlName).filter(n=>/[а-яіїєґ]/i.test(n)))
+   const label=ai||(names.size===1?[...names][0]:'')
+   if(label){
+    const variant=g.key.split('|')[1]
+    g.original=g.name
+    g.name=label+(variant?' · '+variant:'')
+    g.source=ai?'ШІ':'За оголошенням'
+   }
+  }
+  g.ads=g.rows.length
+  g.sellers=g.stores.size
+  g.text=[g.name,g.key,g.original,...g.rows.map(r=>r.text)].join(' ').toLowerCase().replaceAll('-',' ')
+ }
+ $('#coverage').textContent='У рейтингу '+count+' із '+all.length+' оголошень. Без назви · '+(all.length-count)+'. Назв від ШІ · '+products.filter(g=>g.source==='ШІ').length+'.'
 }
 function rankRender(){
  if(location.hash!=='#products')return
@@ -568,8 +676,10 @@ function rankRender(){
   favoriteState(star,g)
   const td=el('div',title)
   const toggle=()=>{const y=tr.getBoundingClientRect().top;rankOpen=rankOpen===g.key?'':g.key;rankRender();const next=body.querySelectorAll(':scope>tr:not(.sub)')[results.findIndex(x=>x.g===g)-start];window.scrollBy(0,next.getBoundingClientRect().top-y)}
-  button(td,g.name,toggle,'plain')
-  el('small',td,(g.key.startsWith('copy:')?(g.rows.every(r=>r.productName)?'За текстом · ':g.rows.every(r=>r.urlName)?'За адресою · ':'За текстом і лендінгом · '):'')+'Лендінгів · '+g.sites.size)
+  const titleButton=button(td,g.name,toggle,'plain')
+  if(g.original)titleButton.title=g.original
+  const source=g.source||(g.key.startsWith('copy:')?(g.rows.every(r=>r.productName)?'За текстом':g.rows.every(r=>r.urlName)?'За адресою':'За текстом і лендінгом'):'За адресою')
+  el('small',td,source+' · Лендінгів · '+g.sites.size)
   el('td',tr,g.ads,sortBy==='ads'?'metric':'')
   el('td',tr,g.sellers,sortBy==='sellers'?'metric':'')
   const b=button(el('td',tr),rankOpen===g.key?'Згорнути ↑':'Деталі ↓',toggle)
