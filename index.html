@@ -97,9 +97,10 @@ tr:hover>td{background:#fafcff}.btn,td button{font-size:14px;color:#1d53c5;paddi
 <main id="products" hidden>
 <header><h1>Топ товарів</h1>
 <button id="onlyFavorites" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 15 9l7 .9-5.1 4.9 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 9.9 9 9Z"/></svg>Улюблені <span id="favoriteCount">0</span></button>
-<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="rankQuery" placeholder="Товар, магазин або лендінг" aria-label="Пошук у рейтингу"></label></header>
+<select id="rankField" aria-label="Шукати за"><option value="title">Назва товару</option><option value="shop">Магазин</option><option value="site">Лендінг</option></select>
+<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="rankQuery" placeholder="Пошук від 3 символів" autocomplete="off" aria-label="Пошук у рейтингу" aria-describedby="rankHint"></label></header>
 <article><div class="head"><div><h2>Рейтинг <span id="rankTotal" class="metric"></span></h2>
-<small id="coverage"></small><small>Назви з позначкою «ШІ» приблизні. Перевірити товар можна в деталях оголошення.</small></div>
+<small id="rankHint" role="status"></small><small id="coverage"></small><small>Назви з позначкою «ШІ» приблизні. Перевірити товар можна в деталях оголошення.</small></div>
 <div id="rankFilters">
 <label>Оголошення<input type="number" id="rankAds" min="1" step="1" inputmode="numeric" placeholder="Усі"></label>
 <label>Продавці<input type="number" id="rankSellers" min="1" step="1" inputmode="numeric" placeholder="Усі"></label>
@@ -643,19 +644,28 @@ function indexProducts(){
   }
   g.ads=g.rows.length
   g.sellers=g.stores.size
-  g.text=[g.name,g.key,g.original,...g.rows.map(r=>r.text)].join(' ').toLowerCase().replaceAll('-',' ')
+  g.search={
+   title:[rankText(g.name)],
+   shop:[...new Set(g.rows.map(r=>rankText(r.name)))],
+   site:[...g.sites].map(site=>rankText(pretty(site)))
+  }
  }
  $('#coverage').textContent='У рейтингу '+count+' із '+all.length+' оголошень. Без назви · '+(all.length-count)+'. Назв від ШІ · '+products.filter(g=>g.source==='ШІ').length+'.'
 }
+function rankText(value){
+ return (value||'').toLowerCase().replace(/['’ʼ‘\u0060]/g,'').replace(/[\s‐‑–—-]+/g,' ').trim()
+}
 function rankRender(){
  if(location.hash!=='#products')return
- const q=$('#rankQuery').value.toLowerCase().trim().replaceAll('-',' ')
+ const raw=$('#rankQuery').value.trim(),field=$('#rankField').value
+ const q=(raw.match(/[\p{L}\p{N}]/gu)||[]).length>=3?rankText(raw):''
+ $('#rankHint').textContent=raw&&!q?'Введіть щонайменше 3 літери або цифри для пошуку.':''
  const second=sortBy==='sellers'?'ads':'sellers'
  const sorted=products.slice().sort((a,b)=>(descending?-1:1)*(a[sortBy]-b[sortBy])||b[second]-a[second]||a.name.localeCompare(b.name,'uk'))
  const ads=$('#rankAds').value,sellers=$('#rankSellers').value
  favoriteSummary()
- const results=sorted.map((g,i)=>({g,place:i+1})).filter(({g})=>(!onlyFavorites||favorites.has(g.key))&&g.text.includes(q)&&(!ads||g.ads===Number(ads))&&(!sellers||g.sellers===Number(sellers)))
- $('#rankClear').disabled=!(q||ads||sellers||onlyFavorites)
+ const results=sorted.map((g,i)=>({g,place:i+1})).filter(({g})=>(!onlyFavorites||favorites.has(g.key))&&(!q||g.search[field].some(value=>value.includes(q)))&&(!ads||g.ads===Number(ads))&&(!sellers||g.sellers===Number(sellers)))
+ $('#rankClear').disabled=!(raw||ads||sellers||onlyFavorites||field!=='title')
  $('#rankTotal').textContent=results.length
  for(const key of ['ads','sellers']){
   const b=$('#by'+key)
@@ -666,7 +676,7 @@ function rankRender(){
  const start=rankPage*size,body=$('#ranking>tbody')
  body.replaceChildren()
  $('#rankEmpty').hidden=!!results.length
- $('#rankEmpty').textContent=onlyFavorites&&!favorites.size?'Натисніть зірочку біля товару в рейтингу, щоб додати його в улюблені.':onlyFavorites?'Улюблених товарів у цій вибірці немає.':'Товарів не знайдено'
+ $('#rankEmpty').textContent=onlyFavorites&&!favorites.size?'Натисніть зірочку біля товару в рейтингу, щоб додати його в улюблені.':onlyFavorites?'Улюблених товарів у цій вибірці немає.':q&&(ads||sellers)?'Збігів із цими фільтрами немає. Перевірте кількість оголошень і продавців.':'Товарів не знайдено'
  for(const {g,place} of results.slice(start,start+size)){
   const tr=el('tr',body)
   el('td',tr,place,place<=3?'medal':'')
@@ -697,8 +707,10 @@ for(const key of ['ads','sellers'])$('#by'+key).onclick=()=>{descending=sortBy==
 for(const [id,d] of [['rankPrev',-1],['rankNext',1]])$('#'+id).onclick=()=>{rankPage+=d;rankOpen='';rankRender();$('#products article').scrollIntoView()}
 function filterRank(){rankPage=0;rankOpen='';rankRender()}
 for(const id of ['rankQuery','rankAds','rankSellers'])$('#'+id).oninput=filterRank
+$('#rankField').onchange=filterRank
 $('#rankClear').onclick=()=>{
  onlyFavorites=false
+ $('#rankField').value='title'
  for(const id of ['rankQuery','rankAds','rankSellers'])$('#'+id).value=''
  filterRank()
 }
