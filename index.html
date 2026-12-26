@@ -33,8 +33,10 @@ tr:hover>td{background:#fafcff}.btn,td button{font-size:14px;color:#1d53c5;paddi
 #products #coverage{margin:4px 0}
 #products .sub>td{text-align:left}
 #products h1{margin-right:auto}
-#onlyFavorites{font-size:14px;color:#2459c8;min-height:44px}
-#onlyFavorites[aria-pressed=true]{background:#2459d8;color:white;border-color:#2459d8}
+#onlyHidden,#onlyFavorites{font-size:14px;color:#2459c8;min-height:44px}
+#onlyHidden[aria-pressed=true],#onlyFavorites[aria-pressed=true]{background:#2459d8;color:white;border-color:#2459d8}
+ .hideProduct{padding:7px;color:#8698b3;background:transparent;border-color:transparent;flex:none}
+.hideProduct:hover,.hideProduct:focus-visible{color:#2459d8;background:#edf3ff}
 #onlyFavorites svg{fill:#ffca50;stroke:#ac6900}
 .productTitle{display:flex;align-items:center;gap:10px}
 .favorite{padding:7px;color:#8698b3;border-color:transparent;background:transparent;flex:none}
@@ -96,6 +98,7 @@ tr:hover>td{background:#fafcff}.btn,td button{font-size:14px;color:#1d53c5;paddi
 <main id="products" hidden>
 <header><h1>Топ товарів</h1>
 <button id="onlyFavorites" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 15 9l7 .9-5.1 4.9 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 9.9 9 9Z"/></svg>Улюблені <span id="favoriteCount">0</span></button>
+<button id="onlyHidden" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10 5.2Q11 5 12 5c6 0 10 7 10 7s-1 2-3 4M6 6.8C3.5 8.6 2 12 2 12s4 7 10 7q3 0 5-1.6M10 10a3 3 0 0 0 4 4"/></svg>Приховані <span id="hiddenCount">0</span></button>
 <select id="rankField" aria-label="Шукати за"><option value="title">Назва товару</option><option value="shop">Магазин</option><option value="site">Лендінг</option></select>
 <label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="rankQuery" placeholder="Пошук від 3 символів" autocomplete="off" aria-label="Пошук у рейтингу" aria-describedby="rankHint"></label></header>
 <article><div class="head"><div><h2>Рейтинг <span id="rankTotal" class="metric"></span></h2>
@@ -395,24 +398,30 @@ function product(r){
 }
 let products=[],rankPage=0,rankOpen='',sortBy='sellers',descending=true
 let favorites=new Set(),favoriteKey='',onlyFavorites=false
-function readFavorites(){
- const keys=JSON.parse(localStorage.getItem(favoriteKey)||'[]')
+let hiddenProducts=new Set(),hiddenKey='',onlyHidden=false
+function readProductKeys(key){
+ const keys=JSON.parse(localStorage.getItem(key)||'[]')
  if(!Array.isArray(keys))throw Error()
  return new Set(keys)
 }
 async function loadFavorites(owner){
  favoriteKey='facebook-ads:products:'+owner
+ hiddenKey='facebook-ads:hidden:'+owner
+ hiddenProducts=new Set()
+ try{hiddenProducts=readProductKeys(hiddenKey)}catch{notice('Не вдалося прочитати приховані товари.')}
  favorites=new Set()
  try{
-  favorites=window.desktopFavorites?new Set(await window.desktopFavorites()):readFavorites()
+  favorites=window.desktopFavorites?new Set(await window.desktopFavorites()):readProductKeys(favoriteKey)
  }catch{notice('Не вдалося прочитати улюблені товари.')}
  rankRender()
 }
 window.addEventListener('storage',e=>{
- if(e.key===favoriteKey||e.key===null)loadFavorites(favoriteKey.slice('facebook-ads:products:'.length))
+ if(favoriteKey&&(e.key===favoriteKey||e.key===hiddenKey||e.key===null))loadFavorites(favoriteKey.slice('facebook-ads:products:'.length))
 })
 function favoriteSummary(){
- $('#favoriteCount').textContent=products.filter(g=>favorites.has(g.key)).length
+ $('#favoriteCount').textContent=products.filter(g=>favorites.has(g.key)&&!hiddenProducts.has(g.key)).length
+ $('#hiddenCount').textContent=products.filter(g=>hiddenProducts.has(g.key)).length
+ $('#onlyHidden').setAttribute('aria-pressed',onlyHidden)
  $('#onlyFavorites').setAttribute('aria-pressed',onlyFavorites)
 }
 function favoriteState(b,g){
@@ -427,7 +436,7 @@ async function toggleFavorite(b,g){
  try{
   if(window.desktopFavorites)favorites=new Set(await window.desktopFavorites(g.key,add))
   else{
-   const next=readFavorites()
+   const next=readProductKeys(favoriteKey)
    if(add)next.add(g.key);else next.delete(g.key)
    localStorage.setItem(favoriteKey,JSON.stringify([...next]))
    favorites=next
@@ -437,7 +446,19 @@ async function toggleFavorite(b,g){
  }catch{notice('Не вдалося зберегти зміни в улюблених.')}
  finally{b.disabled=false}
 }
-$('#onlyFavorites').onclick=()=>{onlyFavorites=!onlyFavorites;filterRank()}
+function changeVisibility(g){
+ try{
+  const next=readProductKeys(hiddenKey)
+  if(onlyHidden)next.delete(g.key);else next.add(g.key)
+  localStorage.setItem(hiddenKey,JSON.stringify([...next]))
+  hiddenProducts=next
+ }catch{notice('Браузер не дозволив зберегти зміни.');return}
+ rankOpen=''
+ rankRender()
+ notice(onlyHidden?'Товар повернуто в рейтинг':'Товар приховано. Повернути його можна в «Приховані».')
+}
+$('#onlyFavorites').onclick=()=>{onlyHidden=false;onlyFavorites=!onlyFavorites;filterRank()}
+$('#onlyHidden').onclick=()=>{onlyFavorites=false;onlyHidden=!onlyHidden;filterRank()}
 function groupProducts(all,lands){
  const grouped=new Map()
  let count=0
@@ -496,11 +517,11 @@ function rankRender(){
  const q=(raw.match(/[\p{L}\p{N}]/gu)||[]).length>=3?rankText(raw):''
  $('#rankHint').textContent=raw&&!q?'Введіть щонайменше 3 літери або цифри для пошуку.':''
  const second=sortBy==='sellers'?'ads':'sellers'
- const sorted=products.slice().sort((a,b)=>(descending?-1:1)*(a[sortBy]-b[sortBy])||b[second]-a[second]||a.name.localeCompare(b.name,'uk'))
+ const sorted=products.filter(g=>hiddenProducts.has(g.key)===onlyHidden).sort((a,b)=>(descending?-1:1)*(a[sortBy]-b[sortBy])||b[second]-a[second]||a.name.localeCompare(b.name,'uk'))
  const ads=$('#rankAds').value,sellers=$('#rankSellers').value
  favoriteSummary()
  const results=sorted.map((g,i)=>({g,place:i+1})).filter(({g})=>(!onlyFavorites||favorites.has(g.key))&&(!q||g.search[field].some(value=>value.includes(q)))&&(!ads||g.ads===Number(ads))&&(!sellers||g.sellers===Number(sellers)))
- $('#rankClear').disabled=!(raw||ads||sellers||onlyFavorites||field!=='title')
+ $('#rankClear').disabled=!(raw||ads||sellers||onlyFavorites||onlyHidden||field!=='title')
  $('#rankTotal').textContent=results.length
  for(const key of ['ads','sellers']){
   const b=$('#by'+key)
@@ -512,6 +533,7 @@ function rankRender(){
  body.replaceChildren()
  $('#rankEmpty').hidden=!!results.length
  $('#rankEmpty').textContent=onlyFavorites&&!favorites.size?'Натисніть зірочку біля товару в рейтингу, щоб додати його в улюблені.':onlyFavorites?'Улюблених товарів у цій вибірці немає.':q&&(ads||sellers)?'Збігів із цими фільтрами немає. Перевірте кількість оголошень і продавців.':'Товарів не знайдено'
+ if(onlyHidden&&!sorted.length)$('#rankEmpty').textContent='Прихованих товарів у цій вибірці немає.'
  for(const {g,place} of results.slice(start,start+size)){
   const tr=el('tr',body)
   el('td',tr,place,place<=3?'medal':'')
@@ -519,6 +541,10 @@ function rankRender(){
   const star=button(title,'',()=>toggleFavorite(star,g),'favorite')
   star.append($('#onlyFavorites svg').cloneNode(true))
   favoriteState(star,g)
+  const hide=button(title,onlyHidden?'Повернути':'',()=>changeVisibility(g),onlyHidden?'':'hideProduct')
+  if(!onlyHidden)hide.append($('#onlyHidden svg').cloneNode(true))
+  hide.title=onlyHidden?'Повернути в рейтинг':'Приховати товар'
+  hide.setAttribute('aria-label',hide.title+' — '+g.name)
   const td=el('div',title)
   const toggle=()=>{const y=tr.getBoundingClientRect().top;rankOpen=rankOpen===g.key?'':g.key;rankRender();const next=body.querySelectorAll(':scope>tr:not(.sub)')[results.findIndex(x=>x.g===g)-start];window.scrollBy(0,next.getBoundingClientRect().top-y)}
   const titleButton=button(td,g.name,toggle,'plain')
@@ -544,6 +570,7 @@ for(const id of ['rankQuery','rankAds','rankSellers'])$('#'+id).oninput=filterRa
 $('#rankField').onchange=filterRank
 $('#rankClear').onclick=()=>{
  onlyFavorites=false
+ onlyHidden=false
  $('#rankField').value='title'
  for(const id of ['rankQuery','rankAds','rankSellers'])$('#'+id).value=''
  filterRank()
