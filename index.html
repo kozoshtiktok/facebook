@@ -581,10 +581,14 @@ function setRuns(data){
  sourceData=data
  const runs=data.files.filter(f=>/^Facebook-\d{8}-\d{6}/.test(f)).sort().reverse()
  const prev=earlier.value,next=later.value
- const label=f=>f.replace(/^Facebook-(....)(..)(..)-(..)(..)(..).*$/,'$3.$2.$1 · $4:$5:$6')+(f.endsWith('-full')?' · Повний':'')
+ const states=data.states||{}
+ const finished=runs.filter(f=>['done','end','date'].includes(states[f]))
+ const preferred=finished.length?finished:runs
+ const label=f=>f.replace(/^Facebook-(....)(..)(..)-(..)(..)(..).*$/,'$3.$2.$1 · $4:$5:$6')+(f.endsWith('-full')?' · Повний':'')+
+  (states[f]==='partial'?' · Незавершений':!states[f]?' · Без статусу':'')
  for(const sel of [earlier,later])sel.replaceChildren(...runs.map(f=>new Option(label(f),f)))
- later.value=manualPair&&runs.includes(next)?next:runs[0]||''
- earlier.value=manualPair&&runs.includes(prev)?prev:runs.find(f=>f.slice(0,17)!==later.value.slice(0,17))||runs[1]||''
+ later.value=manualPair&&runs.includes(next)?next:preferred[0]||''
+ earlier.value=manualPair&&runs.includes(prev)?prev:preferred.find(f=>f.slice(0,17)!==later.value.slice(0,17))||preferred[1]||''
  compareRuns()
 }
 function growthRows(before,after){
@@ -629,6 +633,8 @@ async function compareRuns(){
   growth=growthRows(before,after)
   compared=true
   hint.textContent='Оголошень у зборах: '+before.length.toLocaleString('uk-UA')+' → '+after.length.toLocaleString('uk-UA')
+  if([a,b].some(f=>!['done','end','date'].includes(sourceData.states?.[f])))hint.textContent+=' · Є збір без підтвердження завершення'
+  if(a.endsWith('-full')!==b.endsWith('-full'))hint.textContent+=' · Різні режими збору'
   trendRender()
  }catch{
   if(ticket!==generation)return
@@ -706,7 +712,7 @@ function showScan(info){
  const [label,kind]=({
   running:['Збір триває','busy'],paused:['Пауза','wait'],retry:['Повтор запиту','wait'],
   end:['✓ Кінець видачі','ok'],date:['✓ За датою готово','ok'],done:['✓ Завершено','ok'],
-  stopped:['Перервано','stop'],stale:['Немає зв’язку','wait'],unknown:['Не завершено','wait']
+  blocked:['Збір застряг','stop'],stopped:['Перервано','stop'],stale:['Немає зв’язку','wait'],unknown:['Не завершено','wait']
  })[state]||['Немає даних','idle']
  const count=Number.isInteger(info?.checked)?'Перевірено '+info.checked.toLocaleString('uk-UA'):''
  box.dataset.kind=kind
@@ -745,7 +751,7 @@ async function cloudData(file,v){
   for(const block of blocks)for(const r of block){r[13]=r[13].slice(0,350);rows.push(r)}
  }
  if(rows.length!==status.counts[file])throw Error('Кількість оголошень змінилась')
- return {ok:true,status:200,json:async()=>({file,snapshot:status.v,files:status.files,updated:status.updated,today,rows,v:version})}
+ return {ok:true,status:200,json:async()=>({file,snapshot:status.v,files:status.files,states:status.states,updated:status.updated,today,rows,v:version})}
 }
 const requestData=cloudData
 let refreshTimer
