@@ -434,7 +434,7 @@ async function loadFavorites(owner){
  favoriteKey='facebook-ads:products:'+owner
  hiddenKey='facebook-ads:hidden:'+owner
  hiddenProducts=new Set()
- try{hiddenProducts=readProductKeys(hiddenKey)}catch{notice('Не вдалося прочитати приховані товари.')}
+ try{hiddenProducts=window.desktopHidden?new Set(await window.desktopHidden()):readProductKeys(hiddenKey)}catch{notice('Не вдалося прочитати приховані товари.')}
  favorites=new Set()
  try{
   favorites=window.desktopFavorites?new Set(await window.desktopFavorites()):readProductKeys(favoriteKey)
@@ -472,16 +472,20 @@ async function toggleFavorite(b,g){
  }catch{notice('Не вдалося зберегти зміни в улюблених.')}
  finally{b.disabled=false}
 }
-function changeVisibility(g){
+async function changeVisibility(g){
+ const restore=onlyHidden
  try{
-  const next=readProductKeys(hiddenKey)
-  if(onlyHidden)next.delete(g.key);else next.add(g.key)
-  localStorage.setItem(hiddenKey,JSON.stringify([...next]))
-  hiddenProducts=next
+  if(window.desktopHidden)hiddenProducts=new Set(await window.desktopHidden(g.key,!restore))
+  else{
+   const next=readProductKeys(hiddenKey)
+   if(restore)next.delete(g.key);else next.add(g.key)
+   localStorage.setItem(hiddenKey,JSON.stringify([...next]))
+   hiddenProducts=next
+  }
  }catch{notice('Браузер не дозволив зберегти зміни.');return}
  rankOpen=''
  rankRender()
- notice(onlyHidden?'Товар повернуто в рейтинг':'Товар приховано. Повернути його можна в «Приховані».')
+ notice(restore?'Товар повернуто в рейтинг':'Товар приховано. Повернути його можна в «Приховані».')
 }
 $('#onlyFavorites').onclick=()=>{onlyHidden=false;onlyFavorites=!onlyFavorites;filterRank()}
 $('#onlyHidden').onclick=()=>{onlyFavorites=false;onlyHidden=!onlyHidden;filterRank()}
@@ -614,7 +618,8 @@ function setRuns(data){
   (states[f]==='partial'?' · Незавершений':!states[f]?' · Без статусу':'')
  for(const sel of [earlier,later])sel.replaceChildren(...runs.map(f=>new Option(label(f),f)))
  later.value=manualPair&&runs.includes(next)?next:preferred[0]||''
- earlier.value=manualPair&&runs.includes(prev)?prev:preferred.find(f=>f.slice(0,17)!==later.value.slice(0,17))||preferred[1]||''
+ const candidates=preferred.filter(f=>f.slice(0,17)<later.value.slice(0,17))
+ earlier.value=manualPair&&runs.includes(prev)?prev:candidates[0]||preferred[1]||''
  compareRuns()
 }
 function growthRows(before,after){
@@ -644,7 +649,7 @@ async function compareRuns(){
  compared=false
  growth=[]
  const hint=$('#trendDates')
- const valid=a&&b&&a.slice(9,24)<b.slice(9,24)
+ const valid=a&&b&&a.slice(9,31)<b.slice(9,31)
  hint.textContent=valid?'Зіставляю два збори…':'Виберіть два збори. Перший має бути раніше за другий.'
  trendRender()
  if(!valid)return
@@ -666,7 +671,7 @@ async function compareRuns(){
   if(ticket!==generation)return
   comparison=''
   hint.textContent='Не вдалося порівняти збори.'
-  button(hint,'Повторити',compareRuns)
+  button(hint,'Повторити',()=>{version='';load()})
  }
 }
 function trendRender(){
@@ -730,6 +735,15 @@ route()
 
 
 let scanTimer
+function completedSummary(info){
+ const done=info?.completed
+ if(!done||done.run===info.run)return ''
+ const day=done.run.slice(9,17)
+ const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Kyiv'}).replaceAll('-','')
+ const when=day===today?'Сьогодні':day.slice(6)+'.'+day.slice(4,6)
+ const mode=done.state==='date'?'готово за датою':done.state==='end'?'кінець видачі':'завершено'
+ return '✓ '+when+' · '+mode+' · '+done.checked.toLocaleString('uk-UA')
+}
 function showScan(info){
  clearTimeout(scanTimer)
  const box=$('#scanBox'), track=$('#scanTrack')
@@ -744,28 +758,51 @@ function showScan(info){
   end:['✓ Кінець видачі','ok'],date:['✓ За датою готово','ok'],done:['✓ Завершено','ok'],
   blocked:['Збір застряг','stop'],stopped:['Перервано','stop'],stale:['Немає зв’язку','wait'],unknown:['Не завершено','wait']
  })[state]||['Немає даних','idle']
- const count=Number.isInteger(info?.checked)?'Перевірено '+info.checked.toLocaleString('uk-UA'):''
+ const summary=completedSummary(info)
+ let previous=$('#completedScan')
+ if(!previous){
+  previous=el('span',box)
+  previous.id='completedScan'
+  previous.style.cssText='display:block;color:#087c52;font-size:13px;margin-top:2px'
+ }
+ previous.textContent=summary
+ previous.hidden=!summary
+ const repeat=summary&&info.run.slice(9,17)===info.completed.run.slice(9,17)
+ const stamp=info?.stamp?new Date(info.stamp*1000).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Kyiv'}):''
+ const count=Number.isInteger(info?.checked)?(state==='stale'?'Збережено ':'Перевірено ')+info.checked.toLocaleString('uk-UA'):''
  box.dataset.kind=kind
- $('#scanText').textContent=label
+ $('#scanText').textContent=state==='stale'&&stamp?'Стан на '+stamp:repeat&&state==='running'?'Повторний збір':label
  $('#scanCount').textContent=count
  const start=info?.run?.replace(/^Facebook-(....)(..)(..)-(..)(..)(..).*$/,'$3.$2.$1 · $4:$5:$6')
  box.title=['Останній збір',start,state==='date'?'Завершено за межею дати':label,count,
-  info?.stamp?'Оновлено '+new Date(info.stamp*1000).toLocaleString('uk-UA'):''].filter(Boolean).join(' · ')
+  info?.stamp?'Оновлено '+new Date(info.stamp*1000).toLocaleString('uk-UA',{timeZone:'Europe/Kyiv'}):'',summary].filter(Boolean).join(' · ')
  track.setAttribute('aria-valuetext',box.title)
  if(kind==='ok')track.setAttribute('aria-valuenow','100')
  else track.removeAttribute('aria-valuenow')
 }
 const cloud={"url": "https://aqvmkxihuuzugjsyqail.supabase.co", "key": "sb_publishable_WMvz8J0am-_dh2X9Xv8rsg_ri-d79e8"}
 async function cloudData(file,v){
+ for(let attempt=0; ;attempt++){
+  try{return await readSnapshot(file,v)}
+  catch(error){
+   if(attempt>=2||[401,403].includes(error.status))throw error
+   await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)))
+  }
+ }
+}
+async function readSnapshot(file,v){
  async function call(action,data={}){
   const {data:result,error,status}=await client.rpc('facebook_sync',{token:'',action,data}).abortSignal(AbortSignal.timeout(60000))
-  if(error)throw Object.assign(new Error('Supabase '+status),{status})
+  if(error)throw Object.assign(new Error(error.message==='Snapshot changed'?'База оновилась під час читання':status?'Supabase '+status:'Немає з’єднання з Supabase'),{status})
   return result
  }
  const status=await call('status')
  if(!cloud.desktop){
   const run=status.files?.find(f=>/^Facebook-.*-(daily|full)$/.test(f))
-  showScan(status.scan||{run,checked:status.counts?.[run]})
+  const done=status.files?.find(f=>['date','end','done'].includes(status.states?.[f]))
+  const completed=done?{run:done,state:status.states[done],checked:status.counts[done]}:status.scan?.completed
+  const info=status.scan||{run}
+  showScan({...info,completed,checked:status.counts?.[info.run]??info.checked})
  }
  if(!status.v)throw Error('Очікуємо на перший збір')
  if(!status.files.includes(file))file=''
@@ -775,10 +812,14 @@ async function cloudData(file,v){
  const version=status.v+today+file
  if(version===v)return new Response(null,{status:204})
  const rows=[]
- for(let offset=0;rows.length<status.counts[file];offset+=6){
-  const blocks=await call('read',{file,v:status.v,offset})
-  if(!blocks.length)throw Error('Неповна відповідь')
-  for(const block of blocks)for(const r of block){r[13]=r[13].slice(0,350);rows.push(r)}
+ const batches=Math.ceil(status.counts[file]/1500)
+ for(let i=0;i<batches;i+=2){
+  const pair=await Promise.all(Array.from({length:Math.min(2,batches-i)},(_,j)=>
+   call('read',{file,v:status.v,offset:6*(i+j)})))
+  for(const blocks of pair){
+   if(!blocks.length)throw Error('Неповна відповідь')
+   for(const block of blocks)for(const r of block){r[13]=(r[13]||'').slice(0,350);rows.push(r)}
+  }
  }
  if(rows.length!==status.counts[file])throw Error('Кількість оголошень змінилась')
  return {ok:true,status:200,json:async()=>({file,snapshot:status.v,files:status.files,states:status.states,updated:status.updated,today,rows,v:version})}
@@ -796,9 +837,12 @@ async function load(){
    const data=await res.json()
    if(token!==request)return
    const sel=$('#files');sel.replaceChildren(new Option('Уся база',''))
-   for(const f of data.files)sel.add(new Option(f.replace(/^Facebook-(....)(..)(..)-(..)(..)(..).*$/,'$3.$2.$1 · $4:$5:$6'),f))
+   for(const f of data.files){
+    const result={date:'✓ За датою',end:'✓ Кінець видачі',done:'✓ Завершено',partial:'Незавершений'}[data.states?.[f]]
+    sel.add(new Option(f.replace(/^Facebook-(....)(..)(..)-(..)(..)(..).*$/,'$3.$2.$1 · $4:$5:$6')+(result?' · '+result:''),f))
+   }
    sel.value=data.file
-   $('#source').textContent=sel.selectedOptions[0].textContent+' ▾'
+   $('#source').textContent=sel.selectedOptions[0].textContent.split(' · ').slice(0,2).join(' · ')+' ▾'
    $('#legacy').textContent=data.rows.some(r=>r[10])?'Записи без ID зіставлено за датою старту, магазином і лендінгом.':''
    $('#updated').textContent=data.updated?'Записано '+data.updated:'База порожня'
    all=normalizeRows(data.rows,data.today);lands=group(all,'key')
@@ -807,6 +851,7 @@ async function load(){
   gateDialog.close()
   $('#status').className=''
   $('#status').textContent=(cloud?'Supabase · ':'Автооновлення · ')+new Date().toLocaleTimeString('uk-UA')
+  $('#status').title='Час перевірки з’єднання. '+$('#updated').textContent
  }catch(e){
   if(token!==request)return
   if(e.status===401||e.status===403){
@@ -816,7 +861,8 @@ async function load(){
    return
   }
   if(gateDialog.open){
-   say('Не вдалося завантажити базу. Перевірте мережу й налаштування доступу.')
+   say((e.message||'Не вдалося завантажити базу')+'. Повторю через 15 с.')
+   if(token===request)refreshTimer=setTimeout(()=>{showLoading();load()},15000)
    return
   }
   $('#status').className='error'
@@ -837,6 +883,7 @@ const fields=form.querySelector('fieldset'),retryLoad=$('#retryLoad')
 retryLoad.onclick=()=>location.reload()
 function showLoading(){
  fields.hidden=true
+ retryLoad.hidden=true
  gateDialog.classList.add('loading')
  $('#loginTitle').textContent='Завантажуємо оголошення…'
  say('')
