@@ -108,8 +108,7 @@ tr:hover>td{background:#fafcff}.btn,td button{font-size:14px;color:#1d53c5;paddi
 <header><h1>Топ товарів</h1>
 <button id="onlyFavorites" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 15 9l7 .9-5.1 4.9 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 9.9 9 9Z"/></svg>Улюблені <span id="favoriteCount">0</span></button>
 <button id="onlyHidden" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10 5.2Q11 5 12 5c6 0 10 7 10 7s-1 2-3 4M6 6.8C3.5 8.6 2 12 2 12s4 7 10 7q3 0 5-1.6M10 10a3 3 0 0 0 4 4"/></svg>Приховані <span id="hiddenCount">0</span></button>
-<select id="rankField" aria-label="Шукати за"><option value="title">Назва товару</option><option value="shop">Магазин</option><option value="site">Лендінг</option></select>
-<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="rankQuery" placeholder="Пошук від 3 символів" autocomplete="off" aria-label="Пошук у рейтингу" aria-describedby="rankHint"></label></header>
+<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="rankQuery" placeholder="Товар, магазин або лендінг · від 3 символів" autocomplete="off" aria-label="Пошук за товаром, магазином або лендінгом" aria-describedby="rankHint"></label></header>
 <article><div class="head"><div><h2>Рейтинг <span id="rankTotal" class="metric"></span></h2>
 <small id="rankHint" role="status"></small><small id="coverage"></small><small>Назви з позначкою «ШІ» приблизні. Перевірити товар можна в деталях оголошення.</small></div>
 <div id="rankFilters">
@@ -162,13 +161,13 @@ function fmt(d){return d?d.split('-').reverse().join('.'):'—'}
 function pretty(s){try{return decodeURI(s)}catch{return s}}
 function normalizeRows(rows,today){
  const day=new Date(today+'T00:00:00')
- const all=rows.map(([date,name,url,key,id,shop,pid,profile,first,last,legacy,dateID,productName='',copy='',urlName='',aiName=''])=>{
+ const all=rows.map(([date,name,url,key,id,shop,pid,profile,first,last,legacy,dateID,productName='',copy='',urlName='',aiName='',verified=''])=>{
   if(urlName)productName=''
   if(['instagram.com','m.instagram.com','t.me','youtube.com','tiktok.com','m.me','wa.me'].includes(key.split('?')[0])){key='';url=''}
   const start=new Date(date+'T00:00:00'),ann=new Date(start)
   ann.setDate(1);ann.setMonth(ann.getMonth()+1)
   ann.setDate(Math.min(start.getDate(),new Date(ann.getFullYear(),ann.getMonth()+1,0).getDate()))
-  return {date,name,url,key,id,shop,pid,profile,first,last,legacy,productName,copy,urlName,aiName,old:ann<=day,days:Math.round((day-start)/86400000)}
+  return {date,name,url,key,id,shop,pid,profile,first,last,legacy,productName,copy,urlName,aiName,verified,old:ann<=day,days:Math.round((day-start)/86400000)}
  })
  const shops=group(all,'shop')
 
@@ -210,10 +209,11 @@ function adRow(body,r){
   snippet.style.whiteSpace='pre-line'
  }
  const n=lands.get(r.key)
- if(n){const count=new Set(n.map(x=>x.shop)).size;if(count>1)el('small',l,'Продавців · '+count,'age')}
+ if(n){const count=new Set(n.map(x=>x.shop)).size;if(count>1)el('small',l,'Продавців цього лендінгу в усій вибірці · '+count,'age')}
  const s=el('td',tr)
  el('b',s,r.name)
  el('small',s,'Усього в джерелі · '+r.qty)
+ el('small',s,r.verified?'Активна на '+fmt(r.verified.slice(0,10))+' · '+r.verified.slice(11,16):'Історія пошуку · активність не перевірено',r.verified?'age':'')
  const d=el('td',tr,fmt(r.date))
  if(r.date)el('small',d,r.days+' дн.',r.old?'age':'')
  d.title='Вперше знайдено '+fmt(r.first)+' · Востаннє '+fmt(r.last)
@@ -403,7 +403,7 @@ const productNames={
  'plastic-stelazh.biz.ua':'Пластиковий стелаж',
  'stelazh.bestsellerukr.shop':'Стелаж',
  'lezhak.home-line.shop':'Лежак',
- 'pups-lyalka.trustman.store':'Лялька-пупс'
+ 'pups-lyalka.trustman.store':'Лялька-пупс',
 }
 for(const n of [20,30,50])productNames['novorichna-led-girlyanda-mishura-rosa-'+n+'-m-z-usb-pultom-keruvannya-ta-8-rezhimami-svitinnya']='LED-гірлянда «Роса» · '+n+' м, USB, пульт, 8 режимів'
 function product(r){
@@ -525,33 +525,48 @@ function groupProducts(all,lands){
   }
   g.ads=g.rows.length
   g.sellers=g.stores.size
-  g.search={
-   title:[rankText(g.name)],
-   shop:[...new Set(g.rows.map(r=>rankText(r.name)))],
-   site:[...g.sites].map(site=>rankText(pretty(site)))
-  }
+
  }
  return {items:products,count}
 }
 function indexProducts(){
- const {items,count}=groupProducts(all,lands)
+ const {items}=groupProducts(all,lands)
+ for(const r of all)r.searchText=[r.name,pretty(r.key),pretty(r.url),r.productName,r.urlName,r.inferredName,r.aiName].filter(Boolean).map(rankText).join('\n')
+ for(const g of items)g.searchTitle=rankText(g.name)
  products=items
- $('#coverage').textContent='У рейтингу '+count+' із '+all.length+' оголошень. Без назви · '+(all.length-count)+'. Назв від ШІ · '+products.filter(g=>g.source==='ШІ').length+'.'
 }
 function rankText(value){
  return (value||'').toLowerCase().replace(/['’ʼ‘\u0060]/g,'').replace(/[\s‐‑–—-]+/g,' ').trim()
 }
 function rankRender(){
  if(location.hash==='#trends')return
- const raw=$('#rankQuery').value.trim(),field=$('#rankField').value
+ const raw=$('#rankQuery').value.trim()
  const q=(raw.match(/[\p{L}\p{N}]/gu)||[]).length>=3?rankText(raw):''
  $('#rankHint').textContent=raw&&!q?'Введіть щонайменше 3 літери або цифри для пошуку.':''
  const second=sortBy==='sellers'?'ads':'sellers'
- const sorted=products.filter(g=>hiddenProducts.has(g.key)===onlyHidden).sort((a,b)=>(descending?-1:1)*(a[sortBy]-b[sortBy])||b[second]-a[second]||a.name.localeCompare(b.name,'uk'))
+ const matched=q?new Set(all.filter(r=>r.searchText.includes(q))):null
+ const groups=q?products.flatMap(g=>{
+  if(g.searchTitle.includes(q)){
+   for(const r of g.rows)matched.add(r)
+   return [g]
+  }
+  const rows=g.rows.filter(r=>matched.has(r))
+  if(!rows.length)return []
+  if(rows.length===g.rows.length)return [g]
+  const stores=new Set(rows.map(r=>r.shop)),sites=new Set(rows.map(r=>r.key).filter(Boolean))
+  return [{...g,rows,stores,sites,ads:rows.length,sellers:stores.size}]
+ }):products
+ const scope=q?[...matched]:all
+ const count=groups.reduce((sum,g)=>sum+g.ads,0)
+ const stamps=new Set(scope.map(r=>r.verified).filter(Boolean))
+ const stamp=stamps.size===1?[...stamps][0]:''
+ const confirmed=scope.filter(r=>r.verified).length
+ $('#coverage').textContent='Пряма перевірка · '+confirmed+(stamp?' ('+fmt(stamp.slice(0,10))+' о '+stamp.slice(11,16)+')':'')+' · Історія пошуку без перевірки активності · '+(scope.length-confirmed)+'. У рейтингу '+count+' із '+scope.length+'. Без назви · '+(scope.length-count)+'. Назв від ШІ · '+groups.filter(g=>g.source==='ШІ').length+'.'
+ const sorted=groups.filter(g=>hiddenProducts.has(g.key)===onlyHidden).sort((a,b)=>(descending?-1:1)*(a[sortBy]-b[sortBy])||b[second]-a[second]||a.name.localeCompare(b.name,'uk'))
  const ads=$('#rankAds').value,sellers=$('#rankSellers').value
  favoriteSummary()
- const results=sorted.map((g,i)=>({g,place:i+1})).filter(({g})=>(!onlyFavorites||favorites.has(g.key))&&(!q||g.search[field].some(value=>value.includes(q)))&&(!ads||g.ads===Number(ads))&&(!sellers||g.sellers===Number(sellers)))
- $('#rankClear').disabled=!(raw||ads||sellers||onlyFavorites||onlyHidden||field!=='title')
+ const results=sorted.map((g,i)=>({g,place:i+1})).filter(({g})=>(!onlyFavorites||favorites.has(g.key))&&(!ads||g.ads===Number(ads))&&(!sellers||g.sellers===Number(sellers)))
+ $('#rankClear').disabled=!(raw||ads||sellers||onlyFavorites||onlyHidden)
  $('#rankTotal').textContent=results.length
  for(const key of ['ads','sellers']){
   const b=$('#by'+key)
@@ -597,11 +612,9 @@ for(const key of ['ads','sellers'])$('#by'+key).onclick=()=>{descending=sortBy==
 for(const [id,d] of [['rankPrev',-1],['rankNext',1]])$('#'+id).onclick=()=>{rankPage+=d;rankOpen='';rankRender();$('#products article').scrollIntoView()}
 function filterRank(){rankPage=0;rankOpen='';rankRender()}
 for(const id of ['rankQuery','rankAds','rankSellers'])$('#'+id).oninput=filterRank
-$('#rankField').onchange=filterRank
 $('#rankClear').onclick=()=>{
  onlyFavorites=false
  onlyHidden=false
- $('#rankField').value='title'
  for(const id of ['rankQuery','rankAds','rankSellers'])$('#'+id).value=''
  filterRank()
 }
@@ -609,14 +622,16 @@ let trendPage=0,trendKey='',growth=[],generation=0,sourceData,manualPair=false,c
 const earlier=$('#beforeRun'),later=$('#afterRun')
 function setRuns(data){
  sourceData=data
+ const direct=data.files.filter(f=>f.startsWith('shops-')).sort().reverse()
  const runs=data.files.filter(f=>/^Facebook-\d{8}-\d{6}/.test(f)).sort().reverse()
  const prev=earlier.value,next=later.value
  const states=data.states||{}
  const finished=runs.filter(f=>['done','end','date'].includes(states[f]))
- const preferred=finished.length?finished:runs
+ const preferred=direct.length>=2?direct:finished.length?finished:runs
  const label=f=>f.replace(/^Facebook-(....)(..)(..)-(..)(..)(..).*$/,'$3.$2.$1 · $4:$5:$6')+(f.endsWith('-full')?' · Повний':'')+
   (states[f]==='partial'?' · Незавершений':!states[f]?' · Без статусу':'')
- for(const sel of [earlier,later])sel.replaceChildren(...runs.map(f=>new Option(label(f),f)))
+ runs.unshift(...direct)
+ for(const sel of [earlier,later])sel.replaceChildren(...runs.map(f=>new Option(sourceLabel(f,label(f)),f)))
  later.value=manualPair&&runs.includes(next)?next:preferred[0]||''
  const candidates=preferred.filter(f=>f.slice(0,17)<later.value.slice(0,17))
  earlier.value=manualPair&&runs.includes(prev)?prev:candidates[0]||preferred[1]||''
@@ -649,8 +664,10 @@ async function compareRuns(){
  compared=false
  growth=[]
  const hint=$('#trendDates')
- const valid=a&&b&&a.slice(9,31)<b.slice(9,31)
+ const direct=a.startsWith('shops-')&&b.startsWith('shops-')
+ const valid=a&&b&&(direct?a<b:!a.startsWith('shops-')&&!b.startsWith('shops-')&&a.slice(9,31)<b.slice(9,31))
  hint.textContent=valid?'Зіставляю два збори…':'Виберіть два збори. Перший має бути раніше за другий.'
+ if(a&&b&&a.startsWith('shops-')!==b.startsWith('shops-'))hint.textContent='Виберіть дві перевірки магазинів або два пошукові збори.'
  trendRender()
  if(!valid)return
  try{
@@ -664,7 +681,8 @@ async function compareRuns(){
   growth=growthRows(before,after)
   compared=true
   hint.textContent='Оголошень у зборах: '+before.length.toLocaleString('uk-UA')+' → '+after.length.toLocaleString('uk-UA')
-  if([a,b].some(f=>!['done','end','date'].includes(sourceData.states?.[f])))hint.textContent+=' · Є збір без підтвердження завершення'
+  hint.textContent+=direct?' · Прямі перевірки магазинів':' · Лише вибірка пошуку. Активність не підтверджено.'
+  if(!direct&&[a,b].some(f=>!['done','end','date'].includes(sourceData.states?.[f])))hint.textContent+=' · Є збір без підтвердження завершення'
   if(a.endsWith('-full')!==b.endsWith('-full'))hint.textContent+=' · Різні режими збору'
   trendRender()
  }catch{
@@ -825,6 +843,11 @@ async function readSnapshot(file,v){
  return {ok:true,status:200,json:async()=>({file,snapshot:status.v,files:status.files,states:status.states,updated:status.updated,today,rows,v:version})}
 }
 const requestData=cloudData
+function sourceLabel(file,fallback){
+ if(file==='archive')return 'Архів пошуку'
+ if(file.startsWith('shops-'))return file.replace(/^shops-(....)(..)(..)$/,'Магазини · $3.$2.$1')
+ return fallback
+}
 let refreshTimer
 async function load(){
  clearTimeout(refreshTimer)
@@ -836,10 +859,10 @@ async function load(){
   if(res.status!==204){
    const data=await res.json()
    if(token!==request)return
-   const sel=$('#files');sel.replaceChildren(new Option('Уся база',''))
+   const sel=$('#files');sel.replaceChildren(new Option('Зведення',''))
    for(const f of data.files){
     const result={date:'✓ За датою',end:'✓ Кінець видачі',done:'✓ Завершено',partial:'Незавершений'}[data.states?.[f]]
-    sel.add(new Option(f.replace(/^Facebook-(....)(..)(..)-(..)(..)(..).*$/,'$3.$2.$1 · $4:$5:$6')+(result?' · '+result:''),f))
+    sel.add(new Option(sourceLabel(f,f.replace(/^Facebook-(....)(..)(..)-(..)(..)(..).*$/,'$3.$2.$1 · $4:$5:$6')+(result?' · '+result:'')),f))
    }
    sel.value=data.file
    $('#source').textContent=sel.selectedOptions[0].textContent.split(' · ').slice(0,2).join(' · ')+' ▾'
