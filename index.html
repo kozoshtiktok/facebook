@@ -32,6 +32,15 @@ tr:hover>td{background:#fafcff}.btn,td button{font-size:14px;color:#1d53c5;paddi
 #rankEmpty{text-align:center;padding:40px}
 #products #coverage{margin:4px 0}
 #products .sub>td{text-align:left}
+.sub .head{position:sticky;top:0;z-index:3;background:#f3f7ff;padding:9px 0;
+ margin:0 -12px;padding-inline:12px;border-bottom:1px solid #d6e0ef;box-shadow:0 4px 7px #1726410a}
+.sub .head b{flex:1;min-width:110px}
+.sub .head button{margin-left:auto;order:2}
+@media(min-width:1140px){.scroll{overflow:visible}}
+@media(max-width:1139px){
+ .sub .head{left:0;width:calc(94vw - 26px);gap:6px;transform:translateY(var(--pin,0px))}
+ .sub .head b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+}
 #products h1{margin-right:auto}
 #onlyHidden,#onlyFavorites{font-size:14px;color:#2459c8;min-height:44px}
 #onlyHidden[aria-pressed=true],#onlyFavorites[aria-pressed=true]{background:#2459d8;color:white;border-color:#2459d8}
@@ -211,6 +220,17 @@ function adRow(body,r){
  actions(el('td',tr),r)
 
 }
+// Horizontal table scrolling on narrow screens prevents vertical viewport stickiness.
+function pinDetails(){
+ const head=document.querySelector('main:not([hidden]) .sub .head')
+ if(!head)return
+ if(innerWidth>=1140){head.style.removeProperty('--pin');return}
+ const cell=head.parentElement,rect=cell.getBoundingClientRect()
+ const top=rect.top+parseFloat(getComputedStyle(cell).paddingTop)
+ head.style.setProperty('--pin',Math.max(0,Math.min(-top,rect.bottom-top-head.offsetHeight))+'px')
+}
+window.addEventListener('scroll',pinDetails,{passive:true})
+window.addEventListener('resize',pinDetails)
 function detail(tr,rows,label,toggle){
  if(!rows)return
  tr.classList.add('open')
@@ -218,10 +238,16 @@ function detail(tr,rows,label,toggle){
  const td=el('td',sub);td.colSpan=tr.cells.length
  const top=el('div',td,null,'head')
  el('b',top,label+' · '+rows.length)
- button(top,'Закрити ×',toggle)
+ button(top,'Закрити ×',()=>{
+  const parent=tr.parentElement,index=tr.sectionRowIndex
+  const offscreen=tr.getBoundingClientRect().top<0
+  toggle()
+  if(offscreen)parent.rows[index]?.scrollIntoView({block:'start'})
+ })
  const table=el('table',td);headings(table,adHeads,adWidths)
  const body=el('tbody',table)
  for(const r of rows)adRow(body,r)
+ requestAnimationFrame(pinDetails)
 }
 function channel(id){
  return 'https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=UA&search_type=page&view_all_page_id='+id
@@ -674,7 +700,11 @@ function trendRender(){
    select.onchange=()=>{
     const table=sub.querySelector('tbody')
     table.replaceChildren()
-    for(const row of select.value==='now'?g.rows:g.previous)adRow(table,row)
+    const rows=select.value==='now'?g.rows:g.previous
+    sub.querySelector('.head b').textContent=g.seller.name+' · '+g.name+' · '+rows.length
+    for(const row of rows)adRow(table,row)
+    sub.scrollIntoView({block:'start'})
+    pinDetails()
    }
   }
  }
